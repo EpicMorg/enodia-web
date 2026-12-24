@@ -24,7 +24,9 @@ gitlab-main  gitlab   behind  eol        newer      fail      -       -
 Ultima coloană, `CVES`, este numărul de CVE-uri distincte care afectează
 exact acea versiune — `-` atunci când nu există niciunul, inclusiv atunci
 când nu este configurat niciun [bloc `cve:`](/ro/cve/) sau produsul nu
-este potrivit. `drift` are aceeași coloană; `lifecycle` și `fleet` nu o
+este potrivit. `74 (1 not covered)` înseamnă că încă un pachet provine
+dintr-un [depozit terț](/ro/cve/#pachete-terțe) și nu a fost
+verificat. `drift` are aceeași coloană; `lifecycle` și `fleet` nu o
 au. CVE-urile nu modifică niciodată `SEVERITY` sau codul de ieșire.
 
 ## `lifecycle`

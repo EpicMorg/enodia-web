@@ -7,6 +7,31 @@ description: enodia 各版本的重要变更。
 ——本页是它的镜像，每次发布时与本站其余内容一同保持同步，并在某项变更会影响您实际配置方式的地方，附上指向本文档其他部分的链接。标签遵循 `MAJOR.MINOR.PATCH+BUILD` 格式，不带 `v` 前缀；
 `+BUILD` 是 semver 的构建元数据，仅用于没有功能变化的重新构建，而不是用来规避真正的版本号提升。
 
+## 2.3.0+0 — 2026-12-24
+
+CVE 进入您的监控系统：[`/metrics`](/zh-cn/monitoring/) 按严重级别和负责团队统计 CVE，并说明它们从何时起存在，还附带适用于 Zabbix 和 Alertmanager 的现成告警。来自第三方仓库的软件包会被报告为未覆盖，而不再与发行版的数据进行匹配；需要 Ubuntu Pro 的修复会被标注出来。现有配置可以继续使用；没有新探针。
+
+### 新增
+
+- [CVE 的 Prometheus 指标](/zh-cn/monitoring/#指标)：`enodia_cves` 按范围、严重级别以及是否有可用修复，统计每个目标上未修复的 CVE；`enodia_cve_oldest_seen_timestamp_seconds` 说明它们从何时起存在。同时新增：`enodia_probe_success` 和 `enodia_last_success_timestamp_seconds`。
+- [`--state`](/zh-cn/monitoring/#状态文件)，用于 `serve` 和 `export --format prometheus`：一个在多次运行之间保存这些日期的文件，同时保存无响应目标最后已知的 CVE。
+- 目标上或 `defaults` 中的 [`owner`](/zh-cn/configuration/#targets)：负责的团队，在指标中是一个标签，在 JSON 中是一个字段。
+- 基于这些指标的[现成告警](/zh-cn/monitoring/#告警)：一个 Zabbix 模板（6.0，以及 7.0 至 8.0）和用于 Alertmanager 的 Prometheus 规则。
+- 主机上的[第三方软件包](/zh-cn/cve/#第三方软件包)（EPEL、Remi、nginx.org 或任何其他仓库）会在该主机的 CVE 数量旁边报告为“not covered”（未覆盖），在 HTML 报告中连同来源一起列出，在 JSON 中则为 `uncoveredPackages`。适用于 Debian、Ubuntu、Linux Mint 和 RHEL 系。
+- Ubuntu 的发现会说明修复是否[仅面向 Ubuntu Pro 发布](/zh-cn/cve/#需要-ubuntu-pro-的修复)，以及不使用 Ubuntu Pro 时可用的版本（如果有）：在 HTML 报告中显示，在 JSON 中则为 `Subscription` 和 `FreeFixedVersion`。
+- [`enodia history`](/zh-cn/reporting/#跨多份清单的历史) 新增 `CHANGE` 列：`upgrade`、`rollback from <version>`，或在无法判断先后顺序时显示 `changed from <version>`。它还会指出主机上退回到旧版本的软件包。在 JSON 中：`change`、`previousVersion`、`packageRollbacks`。
+
+### 变更
+
+- 第三方软件包不再与发行版的安全数据进行比较，因为这些数据并不描述它们。主机无法判断来源的软件包仍像以前一样匹配。
+- `enodia_target_info` 新增 `owner` 标签。
+- 升级后，解析后的 BDU 和 NVD 缓存会重建一次，因此首次运行会较慢。
+- `golang.org/x/crypto` 更新到 0.60.0。
+
+### 修复
+
+- `enodia history` 现在按 [SonarQube Community Build](/zh-cn/configuration/products/sonarqube/) 自己的支持日历对其进行判断（`check` 早已如此），而不是按 SonarQube Server 的日历。
+
 ## 2.2.1+0 — 2026-10-27
 
 一个维护版本：探针不再被自己的版本检查绊倒（MySQL/MariaDB 主机封锁、仅有登录权限的 PostgreSQL 角色），`${VAR}` 的值按原样取用，并修复了 `cve update` 的两个边界情况。没有新探针，清单保持不变。有一处行为变更：`postgresql` 探针现在连接 `postgres` 数据库，而不是以登录用户命名的数据库——对于没有 `postgres` 数据库的服务器，请设置 [`options.database`](/zh-cn/configuration/products/postgresql/#数据库)。

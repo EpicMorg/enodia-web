@@ -395,7 +395,9 @@ los archivos desde cron surte efecto sin reiniciar el servidor.
   que afectan a esa versión exacta. `-` significa que no hay hallazgos:
   ninguna afecta a esa versión, no hay bloque `cve:`, o enodia no tiene
   correspondencia para el producto (véase más abajo); la columna en sí
-  siempre está presente. `lifecycle` y `fleet` no incluyen la columna.
+  siempre está presente. `(N not covered)` a continuación indica cuántos
+  [paquetes de terceros](#paquetes-de-terceros) no se comprobaron.
+  `lifecycle` y `fleet` no incluyen la columna.
 - **`export --format html`**: la misma columna, con un enlace informativo
   que abre una lista por destino: una línea por CVE, de la más grave a la
   menos grave, con enlaces a NVD, a cve.org y, para los hallazgos de BDU,
@@ -418,7 +420,9 @@ los archivos desde cron surte efecto sin reiniciar el servidor.
   paquete (fuente `debian`, `oval` o `alpine`) incluyen además las
   versiones instalada y corregida; consulte
   [Informes](/es/reporting/#--format-json).
-- **`export --format prometheus`**: sin datos de CVE.
+- **`export --format prometheus`** y el `/metrics` de `serve`: desde la
+  2.3, cuántas CVE hay abiertas en cada destino por severidad, y desde
+  cuándo. Consulte [Métricas y alertas](/es/monitoring/).
 
 **Las CVE no afectan a la severidad ni al código de salida.** `SEVERITY`
 se sigue calculando solo a partir de los ejes de parche/ciclo de
@@ -514,6 +518,44 @@ por la API. El paquete `linux` de Debian solo se coteja con un kernel de
 Debian en ejecución, así que el kernel propio de Proxmox no se confunde
 con uno.
 
+### Paquetes de terceros
+
+Desde la 2.3, los paquetes que no compiló la distribución (EPEL, Remi,
+nginx.org o cualquier otro repositorio) quedan fuera del cotejo: los datos
+de seguridad de la distribución no los describen. En su lugar, se cuentan
+junto a las CVE:
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+El informe HTML los enumera con su origen, y JSON los incluye como
+[`uncoveredPackages`](/es/reporting/#--format-json). Para que ese software
+se compruebe, añada un destino para el propio servicio (véase
+[más abajo](#destinos-de-servicio-y-destinos-de-host)).
+
+Esto funciona en `debian`, `ubuntu`, `linuxmint`, `rhel`, `rocky-linux`,
+`almalinux` y `oracle-linux`. El origen lo indica el host, sin necesidad de
+root: `apt-cache policy` para dpkg, la etiqueta `VENDOR` para rpm. Un
+paquete cuyo origen el host no puede determinar (un `.deb` instalado a
+mano, por ejemplo) se sigue cotejando por su nombre, igual que todos los
+paquetes de `astra-linux`, `redos` y `alpine-linux`. Un mirror interno
+cuenta como la distribución, se identifique como se identifique, siempre
+que ofrezca `libc6`.
+
+### Correcciones que requieren Ubuntu Pro
+
+Los datos de Canonical enumeran las correcciones publicadas solo para los
+suscriptores de Ubuntu Pro junto a las ordinarias. Desde la 2.3, un
+hallazgo con una corrección de ese tipo indica «needs Ubuntu Pro» y nombra
+la versión más reciente disponible sin él, si la hay. El host es realmente
+vulnerable, así que el hallazgo se mantiene.
+
+enodia no comprueba si un host está vinculado a Ubuntu Pro, así que los
+que lo están también reciben la nota.
+
 ### Cotejo según la edición
 
 GitLab, HashiCorp Vault, Nextcloud y MongoDB publican listas de CVE
@@ -567,6 +609,55 @@ La sonda [`ssh`](/es/configuration/products/ssh/) cubre cualquier
 implementación de SSH, así que se coteja por el banner: `OpenSSH_…` busca
 OpenSSH, `dropbear_…` busca Dropbear, y cualquier otra pila SSH no
 recibe ninguna búsqueda en lugar de tomar prestadas las CVE de OpenSSH.
+
+## Destinos de servicio y destinos de host
+
+Las CVE se cotejan de dos maneras distintas, según el destino:
+
+| | Destino de servicio (`nginx`, `ssh`, `postgresql`, …) | Destino de host (`debian`, `ubuntu`, `rocky-linux`, …) |
+|---|---|---|
+| Versión que usa | la que informa el servicio en ejecución | los paquetes instalados, por SSH |
+| Se compara con | BDU, NVD, los datos propios del fabricante | los datos de seguridad propios de la distribución |
+| Retroportes de la distribución | no se ven: un paquete parcheado puede seguir marcándose | se ven |
+| CVE que la distribución aún no ha corregido | se muestran | se omiten |
+| Paquetes de terceros, contenedores, instalaciones manuales | se comprueban, si el producto tiene correspondencia | no se comprueban |
+
+**Los retroportes causan la mayoría de las discrepancias.** Las
+distribuciones corrigen una CVE sin cambiar la versión upstream. Ubuntu
+24.04 incluye OpenSSH 9.6p1 y corrigió CVE-2024-6387 en el paquete
+`1:9.6p1-3ubuntu13.3`; el servicio sigue informando 9.6p1, y NVD considera
+vulnerable todo desde la 8.6 hasta la 9.8. Por eso, un destino `ssh` en un
+host totalmente actualizado muestra esa CVE, y un destino `ubuntu` en el
+mismo host no. enodia no anula uno con el otro: ocultar una CVE real es
+peor que mostrar una que requiere una segunda revisión.
+
+**Qué destino añadir:**
+
+- **Software de los paquetes propios de la distribución**: el destino de
+  host. Es el fiable en cuanto a CVE. Un destino de servicio sigue siendo
+  útil para el ciclo de vida y la versión.
+- **Software del repositorio del fabricante** (nginx.org, PGDG, Remi), **un
+  contenedor, un archivo comprimido o un appliance**: un destino de
+  servicio.
+- **Un servidor con ambas cosas**: ambos destinos, con id distintos:
+
+```yaml
+targets:
+  - id: web01             # el sistema y todo lo instalado desde Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx instalado desde nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+Cuando ambos discrepen sobre un paquete de la distribución, busque la CVE
+en el tracker de la distribución. «Fixed» en la versión instalada o en una
+anterior significa que el hallazgo del servicio se debe a un retroporte.
+«Vulnerable» significa que aún no hay corrección, algo que el destino de
+host no informa.
 
 ## Datos propios de los fabricantes
 
@@ -684,8 +775,9 @@ nginx/Windows se omiten.
   más antiguos no obtienen hallazgos de paquetes. Alpine edge no tiene
   una rama numerada y tampoco obtiene ninguno. OVAL no se evalúa como un
   intérprete completo: no se comprueban las claves de firma de los
-  paquetes, así que un paquete de terceros con el nombre de un paquete
-  de la distribución se compara como si fuera de la distribución. Los
+  paquetes, así que un paquete de terceros cuyo
+  [origen se desconoce](#paquetes-de-terceros) se compara como si fuera de
+  la distribución. Los
   paquetes de kernel de Astra Linux se comparan tal como están
   instalados, no según el que está en ejecución.
 - **Las condiciones multiproducto de NVD** («vulnerable solo con la

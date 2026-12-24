@@ -1,6 +1,6 @@
 ---
 title: Reporting
-description: export --format json/prometheus/html, and what settings.yaml changes about the HTML report.
+description: export --format json/prometheus/html, history, and what settings.yaml changes about the HTML report.
 ---
 
 `enodia export` writes a report in one of three formats. All three
@@ -59,18 +59,33 @@ use the same shape, with `Source` set to `debian`, `oval` or `alpine`,
 `MatchedName` set to the package, and four more fields:
 `InstalledVersion`, `FixedVersion` (the version that closes every CVE in
 `CVEIDs`), `AdvisoryURL` and `Advisories` (every advisory the package is
-missing). The inventory itself also grows for these hosts: each
+missing). When a fix is published only for
+[Ubuntu Pro](/en/cve/#fixes-that-need-ubuntu-pro), `Subscription` says so and
+`FreeFixedVersion` is the newest version available without it. The inventory itself also grows for these hosts: each
 observation carries a `packages` map (package → installed version) and,
 on RHEL-family hosts, `modules` (AppStream streams) — tens of KB per
-host.
+host. `origins` says who built the packages that aren't the distribution's
+own.
+
+Those [third-party packages](/en/cve/#third-party-packages) are listed in
+the assessment's `uncoveredPackages`, since `cves` says nothing about them:
+
+```json
+"uncoveredPackages": [
+  { "package": "nginx", "version": "1.30.1-1~trixie", "origin": "nginx" }
+]
+```
+
+A target's [`owner`](/en/configuration/#targets) is in both its observation
+and its assessment.
 
 ## `--format prometheus`
 
-A Prometheus textfile, meant for
-[`node_exporter`'s textfile collector](https://github.com/prometheus/node_exporter)
-— write it somewhere `node_exporter` is configured to scan, on a
-schedule, same as any other textfile metric. CVE findings aren't
-exported as metrics.
+The same metrics `enodia serve` has at `/metrics`, as a file: status on
+each axis, end-of-support dates, whether the target answered and, since
+2.3, its open CVEs by severity. `--state` keeps the date each CVE was first
+seen. The metrics, the state file and ready-made alerts for Zabbix and
+Alertmanager are described in [Metrics and alerts](/en/monitoring/).
 
 ## `--format html`
 
@@ -120,7 +135,8 @@ line per CVE, most severe first, with links to NVD, cve.org and, for
 БДУ has the CVE, NVD's English one otherwise. Package-level findings are one
 line per package (`linux 6.12.107-1 → 6.12.111-1`), linked to the
 advisory carrying the fix, with the package's CVE list folded
-underneath. It's pure CSS (a `:target`
+underneath, and marked when the fix needs Ubuntu Pro. Third-party packages
+that weren't checked are listed after them. It's pure CSS (a `:target`
 modal), so it works the same in `inline` mode with no script at all.
 
 ### Row colors in CDN mode
@@ -169,4 +185,29 @@ credits both by name with a link to their license in its own footer.
 most of what `enodia history` needs — a directory of dated inventories.
 `history --dir <that directory>` reads every `*.jsonl` file in it and
 evaluates each one as of its own collection time, building one timeline
-per target ID. See [CLI reference](/en/cli-reference/#enodia-history).
+per target ID. Since 2.3 the `CHANGE` column says what happened between
+snapshots:
+
+```console
+$ enodia history --dir inventories
+ID           DATE        VERSION  PATCH    LIFECYCLE  BRANCH   SEVERITY  CHANGE
+web01        2026-12-23  13.6     behind   active     latest   warn      -
+web01        2026-12-24  13.6     behind   active     latest   warn      packages rolled back: openssl 3.5.1-1 -> 3.5.0-1
+web01-nginx  2026-12-21  1.30.1   behind   active     newer    warn      -
+web01-nginx  2026-12-22  1.30.5   behind   active     newer    warn      upgrade
+web01-nginx  2026-12-23  -        unknown  unknown    unknown  warn      -
+web01-nginx  2026-12-24  1.30.1   behind   active     newer    warn      rollback from 1.30.5
+```
+
+- Each version is compared with the last one known, skipping snapshots
+  where the probe failed.
+- `changed from <version>` means enodia can't tell which of the two is
+  newer: git commits, or `13.6` read as `13`.
+- On hosts, packages that went back to an older version are named, up to
+  three in the table and all of them in `--format json`
+  (`packageRollbacks`, next to `change` and `previousVersion`). Upgraded
+  packages aren't listed.
+- A rollback undone between two snapshots leaves no trace, and none of this
+  affects `SEVERITY`.
+
+See [CLI reference](/en/cli-reference/#enodia-history).

@@ -13,6 +13,64 @@ configura efectiv ceva. Tag-urile urmează formatul
 metadate de build semver, folosite doar pentru un rebuild fără
 modificări funcționale, nu pentru a evita o creștere reală a versiunii.
 
+## 2.3.0+0 — 2026-12-24
+
+CVE-urile ajung în sistemul dumneavoastră de monitorizare:
+[`/metrics`](/ro/monitoring/) le numără după severitate și responsabil și
+arată de când sunt deschise, cu alerte gata făcute pentru Zabbix și
+Alertmanager. Pachetele din depozite terțe sunt raportate ca neacoperite în
+loc să fie potrivite cu datele distribuției, iar corecțiile care necesită
+Ubuntu Pro sunt marcate. Configurațiile existente funcționează în
+continuare; nu există sonde noi.
+
+### Adăugat
+
+- [Metrici Prometheus pentru CVE-uri](/ro/monitoring/#metricile):
+  `enodia_cves` le numără pe cele deschise ale fiecărei ținte după domeniu,
+  severitate și disponibilitatea unei corecții, iar
+  `enodia_cve_oldest_seen_timestamp_seconds` arată de când sunt deschise.
+  Tot noi: `enodia_probe_success` și
+  `enodia_last_success_timestamp_seconds`.
+- [`--state`](/ro/monitoring/#fișierul-de-stare) pentru `serve` și
+  `export --format prometheus`: un fișier care păstrează aceste date
+  calendaristice între rulări, precum și ultimele CVE-uri cunoscute ale unei
+  ținte care nu răspunde.
+- [`owner`](/ro/configuration/#targets) la o țintă sau în `defaults`: echipa
+  responsabilă, ca etichetă în metrici și câmp în JSON.
+- [Alerte gata făcute](/ro/monitoring/#alerte) pe baza metricilor: un șablon
+  Zabbix (6.0 și 7.0 până la 8.0) și reguli Prometheus pentru Alertmanager.
+- [Pachetele terțe](/ro/cve/#pachete-terțe) de pe o gazdă (EPEL,
+  Remi, nginx.org, orice alt depozit) sunt raportate ca „not covered”
+  (neacoperite) lângă numărul ei de CVE-uri, enumerate cu originea lor în
+  raportul HTML și ca `uncoveredPackages` în JSON. Funcționează pentru
+  Debian, Ubuntu, Linux Mint și familia RHEL.
+- Constatările Ubuntu arată când corecția este
+  [publicată doar pentru Ubuntu Pro](/ro/cve/#corecții-care-necesită-ubuntu-pro) și
+  ce versiune este disponibilă fără acesta, dacă există: în raportul HTML,
+  iar în JSON ca `Subscription` și `FreeFixedVersion`.
+- [`enodia history`](/ro/reporting/#istoric-pe-baza-mai-multor-inventare) are o
+  coloană `CHANGE`: `upgrade`, `rollback from <version>` sau
+  `changed from <version>` atunci când ordinea nu poate fi stabilită. Numește
+  și pachetele care au revenit la o versiune mai veche pe o gazdă. În JSON:
+  `change`, `previousVersion`, `packageRollbacks`.
+
+### Modificat
+
+- Pachetele terțe nu mai sunt comparate cu datele de securitate ale
+  distribuției, care nu le descriu. Un pachet a cărui origine nu poate fi
+  stabilită de pe gazdă este potrivit în continuare ca înainte.
+- `enodia_target_info` are o etichetă nouă, `owner`.
+- Cache-ul BDU și NVD parsat este reconstruit o dată după upgrade, ceea ce
+  face prima rulare mai lentă.
+- `golang.org/x/crypto` a fost actualizat la 0.60.0.
+
+### Corectat
+
+- `enodia history` evaluează
+  [SonarQube Community Build](/ro/configuration/products/sonarqube/) după
+  propriul calendar de suport, așa cum făcea deja `check`, în loc de cel al
+  SonarQube Server.
+
 ## 2.2.1+0 — 2026-10-27
 
 O lansare de întreținere: sondele nu se mai împiedică de propriile

@@ -46,7 +46,10 @@ listează, de asemenea, pachetele instalate și citesc kernelul care
 rulează (`uname -r`/`-m`/`-v`) în aceeași comandă, pentru
 [corelarea CVE la nivel de pachet](/ro/cve/#cve-uri-la-nivel-de-pachet-pentru-distribuțiile-linux).
 Lista de pachete este stocată în observație, așa că un inventar al unor
-astfel de gazde este mai mare — zeci de KB per gazdă.
+astfel de gazde este mai mare — zeci de KB per gazdă. Începând cu 2.3,
+toate, cu excepția Astra Linux, RED OS și Alpine, înregistrează și ce
+pachete provin dintr-un
+[depozit terț](/ro/cve/#pachete-terțe), ca `origins`.
 
 `product:` este întotdeauna declarat explicit și verificat în raport cu
 câmpul real de identitate, niciodată ghicit din răspuns (același

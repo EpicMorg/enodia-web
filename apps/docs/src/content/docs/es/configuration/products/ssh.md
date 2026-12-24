@@ -42,7 +42,7 @@ parte de la versión.
 
 ## Correlación de CVE
 
-Se contrasta con NVD y BDU FSTEC cuando hay configurado un [bloque `cve:`](/es/cve/). Se contrasta según el banner: `OpenSSH_…` como OpenSSH, `dropbear_…` como Dropbear; cualquier otra implementación de SSH no recibe ninguna búsqueda, en lugar de recibir los CVE de OpenSSH.
+Se contrasta con NVD y BDU FSTEC cuando hay configurado un [bloque `cve:`](/es/cve/). Se contrasta según el banner: `OpenSSH_…` como OpenSSH, `dropbear_…` como Dropbear; cualquier otra implementación de SSH no recibe ninguna búsqueda, en lugar de recibir los CVE de OpenSSH. El banner no muestra las correcciones que la distribución ha retroportado, así que un host totalmente parcheado puede seguir marcándose; consulte [Destinos de servicio y destinos de host](/es/cve/#destinos-de-servicio-y-destinos-de-host).
 
 ## Resolvedor del ciclo de vida
 

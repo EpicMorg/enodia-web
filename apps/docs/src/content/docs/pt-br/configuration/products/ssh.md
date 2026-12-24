@@ -42,7 +42,7 @@ parte da versão.
 
 ## Correlação de CVEs
 
-Correlacionado com o NVD e o BDU FSTEC quando um [bloco `cve:`](/pt-br/cve/) está configurado. A correspondência é feita pelo banner: `OpenSSH_…` como OpenSSH, `dropbear_…` como Dropbear; qualquer outra implementação SSH não recebe consulta, em vez de receber as CVEs do OpenSSH.
+Correlacionado com o NVD e o BDU FSTEC quando um [bloco `cve:`](/pt-br/cve/) está configurado. A correspondência é feita pelo banner: `OpenSSH_…` como OpenSSH, `dropbear_…` como Dropbear; qualquer outra implementação SSH não recebe consulta, em vez de receber as CVEs do OpenSSH. O banner não mostra as correções que a distribuição incorporou por backport, então um host totalmente corrigido ainda pode ser marcado; consulte [Alvos de serviço e alvos de host](/pt-br/cve/#alvos-de-serviço-e-alvos-de-host).
 
 ## Resolvedor de ciclo de vida
 

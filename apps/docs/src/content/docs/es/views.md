@@ -23,7 +23,9 @@ gitlab-main  gitlab   behind  eol        newer      fail      -       -
 La última columna, `CVES`, es el número de CVE distintas que afectan a
 esa versión exacta: `-` cuando no hay ninguna, también cuando no hay
 ningún [bloque `cve:`](/es/cve/) configurado o el producto no tiene
-correspondencia. `drift` incluye la misma columna; `lifecycle` y `fleet`
+correspondencia. `74 (1 not covered)` significa que un paquete más procede
+de un [repositorio de terceros](/es/cve/#paquetes-de-terceros) y no se
+comprobó. `drift` incluye la misma columna; `lifecycle` y `fleet`
 no. Las CVE nunca modifican `SEVERITY` ni el código de salida.
 
 ## `lifecycle`

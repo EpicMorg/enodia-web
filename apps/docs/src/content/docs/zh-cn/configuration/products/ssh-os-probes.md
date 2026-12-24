@@ -20,7 +20,7 @@ enodia 的 31 个产品——所有 Linux 发行版、FreeBSD、OpenBSD、NetBSD
   <release>"`，例如 `"OpenBSD 7.9"`）。
 - **另外 6 个**（Astra Linux、旧版 CentOS、macOS、OPNsense、pfSense、Oracle Solaris）各自读取一个独特的、产品专属的身份文件或命令——请参阅它们各自的页面。
 
-自 2.1 起，其中十个——Debian、Ubuntu、Linux Mint、RHEL、Rocky Linux、AlmaLinux、Oracle Linux、Astra Linux、RED OS 和 Alpine——还会在同一条命令中列出已安装的软件包并读取正在运行的内核（`uname -r`/`-m`/`-v`），用于[软件包级 CVE 匹配](/zh-cn/cve/#linux-发行版的软件包级-cve)。软件包列表存储在观测结果中，因此这类主机的清单会更大——每台主机几十 KB。
+自 2.1 起，其中十个——Debian、Ubuntu、Linux Mint、RHEL、Rocky Linux、AlmaLinux、Oracle Linux、Astra Linux、RED OS 和 Alpine——还会在同一条命令中列出已安装的软件包并读取正在运行的内核（`uname -r`/`-m`/`-v`），用于[软件包级 CVE 匹配](/zh-cn/cve/#linux-发行版的软件包级-cve)。软件包列表存储在观测结果中，因此这类主机的清单会更大——每台主机几十 KB。自 2.3 起，除 Astra Linux、RED OS 和 Alpine 外，它们还会以 `origins` 记录哪些软件包来自[第三方仓库](/zh-cn/cve/#第三方软件包)。
 
 `product:` 始终需要显式声明，并根据真实的身份字段进行校验，绝不会根据响应去猜测（与[Atlassian 探针](/zh-cn/configuration/products/jira/)对其 manifest 中 `<typeId>` 的处理原则相同）——把一台 Debian 主机配置为 `product: ubuntu` 是真实的配置错误，会明确报错失败，而不是被记录为错误的事实。
 

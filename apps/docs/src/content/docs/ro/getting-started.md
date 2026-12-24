@@ -201,5 +201,7 @@ serviciilor dumneavoastră.
 - [Concepte](/ro/concepts/) pentru deciziile de design din spatele
   tuturor acestora.
 - [Referință CLI](/ro/cli-reference/) pentru fiecare comandă și flag.
+- [Metrici și alerte](/ro/monitoring/) pentru a conecta enodia la Zabbix
+  sau Prometheus.
 - [Vizualizări](/ro/views/) pentru `lifecycle`, `drift` și `fleet` — nu
   doar tabelul implicit.

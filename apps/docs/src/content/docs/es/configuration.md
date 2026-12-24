@@ -20,6 +20,7 @@ defaults:                            # opcional
   concurrency: 5
   retries: 2
   backoff: 500ms
+  owner: platform
 cve:                                 # opcional, véase "Correlación de CVE"
   bdu:
     path: vulxml.zip
@@ -58,6 +59,7 @@ Se aplica a todos los destinos, salvo que se sobrescriba por destino.
 | `concurrency` | int | Cuántos destinos se sondean a la vez |
 | `retries` | int | Número de reintentos: solo se reintenta `ErrUnreachable`; una credencial rechazada no mejora en un segundo intento |
 | `backoff` | duración | Espera entre reintentos |
+| `owner` | string | El equipo responsable de todos los destinos que no indiquen su propio `owner` |
 
 Las duraciones usan la sintaxis de duración de Go: `500ms`, `10s`, `2m`,
 `1h30m`.
@@ -92,6 +94,7 @@ targets:
     product: jira                # obligatorio; véase Productos compatibles
     address: https://jira.example.com   # obligatorio
     credentials: jira-token      # opcional, nombre de una entrada de credentials:
+    owner: dev-tools             # opcional, el equipo responsable de él
     timeout: 15s                 # opcional, sobrescribe defaults.timeout
     path: /rest/api/2/serverInfo # opcional, específico del producto: la mayoría de las sondas tienen un valor razonable por defecto
     method: GET                  # opcional
@@ -112,6 +115,10 @@ resuelve automáticamente (consulte
 [Conceptos](/es/concepts/#https-primero-por-defecto-las-credenciales-nunca-se-envían-en-claro)),
 o bien ejecute `enodia config resolve` para ver qué esquema usaría cada
 destino sin enviar ninguna credencial.
+
+`owner` (desde la 2.3) es texto libre que enodia se limita a transmitir:
+una etiqueta en las [métricas](/es/monitoring/), por la que enrutar las
+alertas, y un campo en JSON.
 
 `options` es un mapa libre por producto: la mayoría de las sondas lo
 ignoran por completo. [`p4d`/`p4p`](/es/configuration/products/p4d/) son

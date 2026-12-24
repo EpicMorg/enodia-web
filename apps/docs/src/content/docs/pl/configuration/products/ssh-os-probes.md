@@ -46,7 +46,10 @@ samym poleceniu wyświetla też listę zainstalowanych pakietów i odczytuje
 działające jądro (`uname -r`/`-m`/`-v`) na potrzeby
 [dopasowywania CVE na poziomie pakietów](/pl/cve/#cve-na-poziomie-pakietów-dla-dystrybucji-linuksa).
 Lista pakietów jest zapisywana w obserwacji, więc inwentarz takich
-hostów jest większy — dziesiątki KB na host.
+hostów jest większy — dziesiątki KB na host. Od wersji 2.3 wszystkie
+z nich oprócz Astra Linux, RED OS i Alpine zapisują też w `origins`,
+które pakiety pochodzą z
+[zewnętrznego repozytorium](/pl/cve/#pakiety-zewnętrzne).
 
 `product:` jest zawsze deklarowany jawnie i weryfikowany względem
 rzeczywistego pola tożsamości, nigdy nie jest zgadywany z odpowiedzi (ta

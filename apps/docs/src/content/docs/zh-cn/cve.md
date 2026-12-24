@@ -262,10 +262,10 @@ Windows 上为 `%LocalAppData%\enodia\cve`）。文件变化后的首次运行�
 ## 发现结果显示在哪里
 
 - **`check`**——[`compact` 和 `drift` 视图](/zh-cn/views/)中的 `CVES` 列：影响该确切版本的不同 CVE 的数量。
-  `-` 表示没有发现——没有影响该版本的 CVE、没有 `cve:` 块，或 enodia 未匹配该产品（见下文）；该列本身始终存在。`lifecycle` 和 `fleet` 不带有该列。
+  `-` 表示没有发现——没有影响该版本的 CVE、没有 `cve:` 块，或 enodia 未匹配该产品（见下文）；该列本身始终存在。其后的 `(N not covered)` 是未经检查的[第三方软件包](#第三方软件包)的数量。`lifecycle` 和 `fleet` 不带有该列。
 - **`export --format html`**——同样的列，附带一个信息链接，用于打开按目标划分的列表：每个 CVE 一行，最严重的排在最前，带有指向 NVD、cve.org 的链接，对于 BDU 的发现还带有 bdu.fstec.ru 页面的链接；当 BDU 收录了该 CVE 时使用 BDU 的俄文文本，否则使用 NVD 的英文描述；评分以彩色徽章显示，例如 `CRITICAL · CVSS 3.1 9.8`。软件包级发现则是每个软件包一行——`linux 6.12.107-1 → 6.12.111-1`，链接到包含该修复的公告，其 CVE 列表折叠在下方。它是纯 CSS 实现——默认的离线报告仍然完全不包含 JavaScript。
 - **`export --format json`**——在每条评估结果的 `cves` 数组下完整列出每个来源的每项发现：来源（`bdu`、`nvd`，或某个厂商的：`mariadb`、`atlassian`、`postgresql`、`nginx`）、公告 ID、CVE ID、标题、来源自身的严重级别文本、匹配到的产品名称或 CPE、版本范围，以及解析出的 CVSS 评分。与表格和 HTML 列表按每个 CVE 一行计数不同，JSON 会分别保留每个来源的发现——同一个 CVE 可能来自 BDU 出现一次，并且每个匹配的 NVD CPE 各出现一次。软件包级发现（来源为 `debian`、`oval` 或 `alpine`）还带有已安装版本和修复版本——请参阅[报告](/zh-cn/reporting/#--format-json)。
-- **`export --format prometheus`**——不包含 CVE 数据。
+- **`export --format prometheus`** 和 `serve` 的 `/metrics`——自 2.3 起，按严重级别给出每个目标上有多少未修复的 CVE，以及它们从何时起存在。参见[指标与告警](/zh-cn/monitoring/)。
 
 **CVE 不影响严重级别或退出码。** `SEVERITY` 仍然仅根据补丁/生命周期/分支维度计算，`--fail-on`
 也只认识这三个维度——一项发现是需要您查看的事实，而不是 enodia 代您做出的判定。CVE 是否以及如何提升严重级别，在上游仍是一个悬而未决的问题。
@@ -308,6 +308,26 @@ Windows 上为 `%LocalAppData%\enodia\cve`）。文件变化后的首次运行�
 
 **Proxmox VE** 的软件包级发现通过第二个目标获得：在同一台主机上，在其 API [`proxmox`](/zh-cn/configuration/products/proxmox/) 目标旁边再添加一个 SSH [`debian`](/zh-cn/configuration/products/debian/) 目标。Debian 的 `linux` 软件包只与正在运行的 Debian 内核匹配，因此 Proxmox 自己的内核不会被误认为 Debian 内核。
 
+### 第三方软件包
+
+自 2.3 起，并非由发行版构建的软件包（EPEL、Remi、nginx.org 或任何其他仓库）不参与匹配：发行版的安全数据并不描述它们。它们改为在 CVE 数量旁边单独计数：
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+HTML 报告会列出它们及其来源，JSON 中则为 [`uncoveredPackages`](/zh-cn/reporting/#--format-json)。如需检查这类软件，请为该服务本身添加一个目标（见[下文](#服务目标与主机目标)）。
+
+这适用于 `debian`、`ubuntu`、`linuxmint`、`rhel`、`rocky-linux`、`almalinux` 和 `oracle-linux`。来源信息取自主机本身，无需 root：dpkg 使用 `apt-cache policy`，rpm 使用 `VENDOR` 标签。主机无法判断来源的软件包（例如手动安装的 `.deb`）仍按名称匹配，`astra-linux`、`redos` 和 `alpine-linux` 上的所有软件包也是如此。内部镜像源无论自称什么，只要提供 `libc6`，就视为发行版本身。
+
+### 需要 Ubuntu Pro 的修复
+
+Canonical 的数据把仅面向 Ubuntu Pro 订阅者发布的修复与普通修复列在一起。自 2.3 起，带有这类修复的发现会注明“needs Ubuntu Pro”（需要 Ubuntu Pro），并给出不使用 Ubuntu Pro 时可用的最新版本（如果有）。主机确实存在漏洞，因此该发现会保留。
+
+enodia 不检查主机是否已关联 Ubuntu Pro，因此已关联的主机也会显示这条说明。
+
 ### 区分版本类型的匹配
 
 GitLab、HashiCorp Vault、Nextcloud 和 MongoDB 为其社区版和企业版分别发布 CVE 列表。它们的探针会将服务器自身的版本类型记录在 `extra.enterprise` 中，社区版实例不会再看到仅限企业版的发现——在真实数据上，GitLab 19.2.2 CE
@@ -331,6 +351,40 @@ GitLab、HashiCorp Vault、Nextcloud 和 MongoDB 为其社区版和企业版分�
 
 [`ssh`](/zh-cn/configuration/products/ssh/) 探针覆盖任何 SSH 实现，因此按横幅（banner）进行匹配：
 `OpenSSH_…` 查询 OpenSSH，`dropbear_…` 查询 Dropbear，其他任何 SSH 实现都不进行查询，而不是借用 OpenSSH 的 CVE。
+
+## 服务目标与主机目标
+
+根据目标的不同，CVE 以两种相互独立的方式进行匹配：
+
+| | 服务目标（`nginx`、`ssh`、`postgresql` 等） | 主机目标（`debian`、`ubuntu`、`rocky-linux` 等） |
+|---|---|---|
+| 使用的版本 | 正在运行的服务所报告的版本 | 通过 SSH 读取的已安装软件包 |
+| 比较对象 | BDU、NVD、厂商自己的数据 | 发行版自己的安全数据 |
+| 发行版向后移植的修复 | 看不到：已打补丁的软件包仍可能被标记 | 看得到 |
+| 发行版尚未修复的 CVE | 显示 | 不列出 |
+| 第三方软件包、容器、手动安装 | 会检查，前提是该产品可匹配 | 不检查 |
+
+**两者结果不一致，多半是向后移植造成的。** 发行版修复 CVE 时不会改变上游版本号。Ubuntu 24.04 附带 OpenSSH 9.6p1，并在软件包 `1:9.6p1-3ubuntu13.3` 中修复了 CVE-2024-6387；该服务仍然报告 9.6p1，而 NVD 把从 8.6 到 9.8 之前的所有版本都列为易受攻击。因此，对于一台已完全更新的主机，`ssh` 目标会显示该 CVE，而同一主机上的 `ubuntu` 目标不会。enodia 不会用其中一个抵消另一个：隐藏一个真实的 CVE，比显示一个需要复核的 CVE 更糟。
+
+**应添加哪种目标：**
+
+- **来自发行版自身软件包的软件**——主机目标。在 CVE 方面应以它为准。服务目标对于生命周期和版本仍然有用。
+- **来自厂商仓库的软件**（nginx.org、PGDG、Remi）、**容器、归档文件或设备**——服务目标。
+- **两者兼有的服务器**——两种目标都添加，使用不同的 id：
+
+```yaml
+targets:
+  - id: web01             # 系统以及从 Debian 安装的所有软件
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # 从 nginx.org 安装的 nginx
+    product: nginx
+    address: https://web01.example.com
+```
+
+当两者对某个发行版软件包的结论不一致时，请在发行版的跟踪器中查找该 CVE。如果显示“Fixed”，且修复版本等于或低于已安装版本，说明服务目标的发现源于向后移植。如果显示“Vulnerable”，说明尚无修复，而主机目标不会报告这种情况。
 
 ## 厂商自己的数据
 
@@ -377,5 +431,5 @@ Atlassian 的导出列出了 Jira Software、Jira Core、Confluence、Bitbucket 
   CVE-2023-22515 就是有记录的例子；Synology DSM 按分支划分的范围也是如此——DSM 7.2.1-69057 Update 8 会得到 5 项 BDU 发现）。NVD 针对同一 CVE 的范围带有各自的下界，因此没有这个问题。enodia
   有意倾向于报告一项需要复核的发现，而不是悄无声息地漏掉一个真实的漏洞。
 - **完全没有版本约束的 NVD 条目会被丢弃。** 对照完整导出文件测量，这类条目几乎全是附加到当前版本上的、几十年前的 CVE；代价是偶尔会漏掉以这种方式记录的、真正未修复的 CVE。
-- **软件包级覆盖也有其自身的缺口。** Debian 跟踪器只覆盖 Debian 安全团队仍在支持的版本（bookworm、trixie、testing、sid）——更旧的主机不会有任何软件包级发现。Alpine edge 没有编号分支，同样不会有发现。OVAL 并没有作为完整的解释器来求值：不检查软件包签名密钥，因此一个与发行版软件包同名的第三方软件包会被当作发行版自己的软件包进行比较。Astra Linux 的内核软件包按已安装的版本比较，而不是按正在运行的版本。
+- **软件包级覆盖也有其自身的缺口。** Debian 跟踪器只覆盖 Debian 安全团队仍在支持的版本（bookworm、trixie、testing、sid）——更旧的主机不会有任何软件包级发现。Alpine edge 没有编号分支，同样不会有发现。OVAL 并没有作为完整的解释器来求值：不检查软件包签名密钥，因此[来源未知](#第三方软件包)的第三方软件包会被当作发行版自己的软件包进行比较。Astra Linux 的内核软件包按已安装的版本比较，而不是按正在运行的版本。
 - **NVD 的多产品条件**（“仅在使用库 Y 时存在漏洞”）不会被评估——探针为每个目标报告一个产品，因此匹配产品的每个易受攻击条目都会单独计数。

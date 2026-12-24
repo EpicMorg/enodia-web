@@ -390,8 +390,9 @@ z crona działa bez restartu serwera.
   i `drift`](/pl/views/): liczba różnych CVE dotyczących dokładnie tej
   wersji. `-` oznacza brak znalezisk — żadne nie dotyczą tej wersji, nie
   ma bloku `cve:` albo enodia nie dopasowuje produktu (zobacz niżej);
-  sama kolumna jest zawsze obecna. `lifecycle` i `fleet` nie mają tej
-  kolumny.
+  sama kolumna jest zawsze obecna. `(N not covered)` po liczbie podaje,
+  ile [pakietów zewnętrznych](#pakiety-zewnętrzne) nie zostało
+  sprawdzonych. `lifecycle` i `fleet` nie mają tej kolumny.
 - **`export --format html`** — ta sama kolumna z linkiem informacyjnym
   otwierającym listę dla danego celu: jeden wiersz na CVE, od
   najpoważniejszego, z linkami do NVD, cve.org oraz — dla znalezisk
@@ -413,7 +414,9 @@ z crona działa bez restartu serwera.
   pasujące CPE z NVD. Znaleziska na poziomie pakietów (źródło
   `debian`, `oval` lub `alpine`) zawierają też wersję zainstalowaną
   i wersję z poprawką — zobacz [Raporty](/pl/reporting/#--format-json).
-- **`export --format prometheus`** — brak danych CVE.
+- **`export --format prometheus`** oraz `/metrics` w `serve` — od wersji
+  2.3 liczba otwartych CVE na każdym celu według ważności oraz to, od
+  kiedy są otwarte. Zobacz [Metryki i alerty](/pl/monitoring/).
 
 **CVE nie wpływają na ważność ani na kod wyjścia.** `SEVERITY` jest
 nadal wyliczane wyłącznie z osi poprawki/cyklu życia/gałęzi, a
@@ -508,6 +511,43 @@ celu API [`proxmox`](/pl/configuration/products/proxmox/). Pakiet
 `linux` Debiana jest dopasowywany tylko do działającego jądra Debiana,
 więc własne jądro Proxmoksa nie zostanie z nim pomylone.
 
+### Pakiety zewnętrzne
+
+Od wersji 2.3 pakiety, których nie zbudowała dystrybucja (EPEL, Remi,
+nginx.org, dowolne inne repozytorium), są pomijane przy dopasowywaniu: jej
+dane bezpieczeństwa ich nie opisują. Zamiast tego są liczone obok CVE:
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+Raport HTML wymienia je wraz z pochodzeniem, a w JSON znajdują się
+w [`uncoveredPackages`](/pl/reporting/#--format-json). Aby takie
+oprogramowanie było sprawdzane, należy dodać cel dla samej usługi (zobacz
+[niżej](#cele-usługi-i-cele-hosty)).
+
+Działa to dla `debian`, `ubuntu`, `linuxmint`, `rhel`, `rocky-linux`,
+`almalinux` i `oracle-linux`. Pochodzenie podaje sam host, bez uprawnień
+roota: `apt-cache policy` dla dpkg, znacznik `VENDOR` dla rpm. Pakiet,
+którego pochodzenia host nie potrafi określić (np. ręcznie zainstalowany
+`.deb`), jest nadal dopasowywany po nazwie, podobnie jak każdy pakiet na
+`astra-linux`, `redos` i `alpine-linux`. Wewnętrzny serwer lustrzany jest
+traktowany jak dystrybucja, niezależnie od tego, jak sam się nazywa, o ile
+oferuje `libc6`.
+
+### Poprawki wymagające Ubuntu Pro
+
+Dane Canonical wymieniają poprawki opublikowane tylko dla subskrybentów
+Ubuntu Pro obok zwykłych. Od wersji 2.3 znalezisko z taką poprawką zawiera
+adnotację „needs Ubuntu Pro” i podaje najnowszą wersję dostępną bez
+subskrypcji, o ile taka istnieje. Host rzeczywiście jest podatny, więc
+znalezisko pozostaje.
+
+enodia nie sprawdza, czy host jest podłączony do Ubuntu Pro, więc
+podłączone hosty również otrzymują tę adnotację.
+
 ### Dopasowywanie z uwzględnieniem edycji
 
 GitLab, HashiCorp Vault, Nextcloud i MongoDB publikują osobne listy CVE
@@ -558,6 +598,53 @@ Sonda [`ssh`](/pl/configuration/products/ssh/) obejmuje dowolną
 implementację SSH, więc dopasowanie odbywa się po banerze: `OpenSSH_…`
 wyszukuje OpenSSH, `dropbear_…` wyszukuje Dropbear, a każdy inny stos
 SSH nie jest wyszukiwany wcale, zamiast pożyczać CVE OpenSSH.
+
+## Cele-usługi i cele-hosty
+
+CVE są dopasowywane na dwa odrębne sposoby, zależnie od celu:
+
+| | Cel-usługa (`nginx`, `ssh`, `postgresql`, …) | Cel-host (`debian`, `ubuntu`, `rocky-linux`, …) |
+|---|---|---|
+| Używana wersja | to, co zgłasza działająca usługa | zainstalowane pakiety, przez SSH |
+| Porównanie z | BDU, NVD, własnymi danymi dostawcy | własnymi danymi bezpieczeństwa dystrybucji |
+| Backporty dystrybucji | niewidoczne: załatany pakiet nadal może zostać oznaczony | widoczne |
+| CVE, których dystrybucja jeszcze nie naprawiła | pokazywane | pomijane |
+| Pakiety zewnętrzne, kontenery, instalacje ręczne | sprawdzane, jeśli produkt jest dopasowywany | niesprawdzane |
+
+**Większość rozbieżności wynika z backportów.** Dystrybucje naprawiają CVE
+bez zmiany wersji upstream. Ubuntu 24.04 zawiera OpenSSH 9.6p1, a
+CVE-2024-6387 naprawiono w nim w pakiecie `1:9.6p1-3ubuntu13.3`; usługa
+nadal zgłasza 9.6p1, a NVD wymienia jako podatne wszystko od 8.6 do 9.8.
+Dlatego cel `ssh` na w pełni zaktualizowanym hoście pokazuje to CVE, a cel
+`ubuntu` na tym samym hoście — nie. enodia nie znosi jednego drugim:
+ukrycie prawdziwego CVE jest gorsze niż pokazanie takiego, które wymaga
+ponownego sprawdzenia.
+
+**Który cel dodać:**
+
+- **Oprogramowanie z własnych pakietów dystrybucji** — cel-host. To jemu
+  należy ufać w kwestii CVE. Cel-usługa nadal przydaje się do śledzenia
+  cyklu życia i wersji.
+- **Oprogramowanie z repozytorium dostawcy** (nginx.org, PGDG, Remi),
+  **kontener, archiwum lub gotowe urządzenie (appliance)** — cel-usługa.
+- **Serwer z jednym i drugim** — oba cele, pod różnymi identyfikatorami:
+
+```yaml
+targets:
+  - id: web01             # system i wszystko, co zainstalowano z Debiana
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx zainstalowany z nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+Gdy oba cele nie zgadzają się co do pakietu dystrybucji, należy sprawdzić
+CVE w trackerze dystrybucji. „Fixed” w wersji zainstalowanej lub starszej
+oznacza, że znalezisko usługi wynika z backportu. „Vulnerable” oznacza, że
+poprawki jeszcze nie ma, a tego cel-host nie zgłasza.
 
 ## Własne dane dostawców
 
@@ -673,9 +760,9 @@ biuletyny dotyczące wyłącznie nginx/Windows są pomijane.
   Debiana (bookworm, trixie, testing, sid) — starsze hosty nie otrzymują
   znalezisk pakietów. Alpine edge nie ma numerowanej gałęzi i również
   ich nie otrzymuje. OVAL nie jest oceniany jak przez pełny interpreter:
-  klucze podpisujące pakiety nie są sprawdzane, więc pakiet zewnętrzny
-  o nazwie pakietu dystrybucji jest porównywany tak, jakby pochodził
-  z dystrybucji. Pakiety jądra Astra Linux są porównywane jako
+  klucze podpisujące pakiety nie są sprawdzane, więc pakiet zewnętrzny,
+  którego [pochodzenie nie jest znane](#pakiety-zewnętrzne), jest
+  porównywany tak, jakby pochodził z dystrybucji. Pakiety jądra Astra Linux są porównywane jako
   zainstalowane, a nie jako działające.
 - **Warunki wieloproduktowe NVD** („podatne tylko z biblioteką Y”) nie
   są oceniane — sonda zgłasza jeden produkt na cel, więc każdy podatny

@@ -46,7 +46,10 @@ enumeran los paquetes instalados y leen el kernel en ejecución
 (`uname -r`/`-m`/`-v`) en ese mismo comando, para el
 [cotejo de CVE a nivel de paquete](/es/cve/#cve-a-nivel-de-paquete-para-distribuciones-linux).
 La lista de paquetes se almacena en la observación, así que el inventario
-de estos hosts es más grande: decenas de KB por host.
+de estos hosts es más grande: decenas de KB por host. Desde la 2.3, todos
+ellos salvo Astra Linux, RED OS y Alpine también registran qué paquetes
+proceden de un [repositorio de terceros](/es/cve/#paquetes-de-terceros),
+como `origins`.
 
 `product:` siempre se declara de forma explícita y se verifica con el
 campo de identidad real, nunca se deduce de la respuesta (el mismo

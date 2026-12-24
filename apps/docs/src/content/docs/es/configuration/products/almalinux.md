@@ -20,7 +20,7 @@ Verificado en vivo contra `docker.io/almalinux:9`: `ID=almalinux`,
 
 ## Correlación de CVE
 
-Se coteja **por paquete instalado** con el OVAL propio de AlmaLinux (`org.almalinux.alsa-<N>.xml.bz2`, en `cve.oval.path`), no por versión. La sonda también enumera los paquetes binarios instalados (`rpm -qa`, con el stream de módulo de AppStream de cada paquete) y lee `uname -r`/`-m`/`-v` en el mismo viaje de ida y vuelta por SSH; se almacenan como `packages` y `modules` de la observación, y como `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. De varios kernels instalados, se compara el que está en ejecución. Solo se informan las CVE con una corrección más reciente que lo instalado, un hallazgo por paquete, enlazado a su ALSA. Consulte [Correlación de CVE](/es/cve/#cve-a-nivel-de-paquete-para-distribuciones-linux).
+Se coteja **por paquete instalado** con el OVAL propio de AlmaLinux (`org.almalinux.alsa-<N>.xml.bz2`, en `cve.oval.path`), no por versión. La sonda también enumera los paquetes binarios instalados (`rpm -qa`, con el stream de módulo de AppStream de cada paquete) y lee `uname -r`/`-m`/`-v` en el mismo viaje de ida y vuelta por SSH; se almacenan como `packages` y `modules` de la observación, y como `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. De varios kernels instalados, se compara el que está en ejecución. Solo se informan las CVE con una corrección más reciente que lo instalado, un hallazgo por paquete, enlazado a su ALSA. Los paquetes de [repositorios de terceros](/es/cve/#paquetes-de-terceros) se informan, en cambio, como no cubiertos. Consulte [Correlación de CVE](/es/cve/#cve-a-nivel-de-paquete-para-distribuciones-linux).
 
 ## Resolvedor del ciclo de vida
 

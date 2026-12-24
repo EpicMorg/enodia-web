@@ -21,7 +21,7 @@ gratuita da própria Red Hat): `ID=rhel`, `VERSION_ID="9.8"`.
 
 ## Correlação de CVEs
 
-Correlacionado **por pacote instalado** com o OVAL da Red Hat para a versão major do host (`rhel-<N>.oval.xml.bz2`, em `cve.oval.path`), não pela versão. A sonda também lista os pacotes binários instalados (`rpm -qa`, com o stream de módulo AppStream de cada pacote) e lê `uname -r`/`-m`/`-v` na mesma ida e volta SSH — armazenados como `packages` e `modules` da observação, e `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. Entre vários kernels instalados, é comparado o que está em execução. Só são informadas as CVEs com uma correção mais nova do que a instalada, um achado por pacote, com link para o seu RHSA. Consulte [Correlação de CVEs](/pt-br/cve/#cves-por-pacote-para-distribuições-linux).
+Correlacionado **por pacote instalado** com o OVAL da Red Hat para a versão major do host (`rhel-<N>.oval.xml.bz2`, em `cve.oval.path`), não pela versão. A sonda também lista os pacotes binários instalados (`rpm -qa`, com o stream de módulo AppStream de cada pacote) e lê `uname -r`/`-m`/`-v` na mesma ida e volta SSH — armazenados como `packages` e `modules` da observação, e `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. Entre vários kernels instalados, é comparado o que está em execução. Só são informadas as CVEs com uma correção mais nova do que a instalada, um achado por pacote, com link para o seu RHSA. Os pacotes de [repositórios de terceiros](/pt-br/cve/#pacotes-de-terceiros) são, em vez disso, informados como não cobertos. Consulte [Correlação de CVEs](/pt-br/cve/#cves-por-pacote-para-distribuições-linux).
 
 ## Resolvedor de ciclo de vida
 

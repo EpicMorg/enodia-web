@@ -23,6 +23,8 @@ gitlab-main  gitlab   behind  eol        newer      fail      -       -
 The last column, `CVES`, is the number of distinct CVEs affecting that
 exact version — `-` when there are none, including when no
 [`cve:` block](/en/cve/) is configured or the product isn't matched.
+`74 (1 not covered)` means one more package came from a
+[third-party repository](/en/cve/#third-party-packages) and wasn't checked.
 `drift` carries the same column; `lifecycle` and `fleet` don't. CVEs
 never change `SEVERITY` or the exit code.
 
