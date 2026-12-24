@@ -20,6 +20,7 @@ defaults:                            # opcjonalne
   concurrency: 5
   retries: 2
   backoff: 500ms
+  owner: platform
 cve:                                 # opcjonalne, zobacz „Korelacja CVE”
   bdu:
     path: vulxml.zip
@@ -60,6 +61,7 @@ konkretnego celu.
 | `concurrency` | int | Ile celów jest sondowanych jednocześnie |
 | `retries` | int | Liczba ponowień — ponawiany jest tylko `ErrUnreachable`; odrzucone poświadczenie nie zadziała lepiej przy drugiej próbie |
 | `backoff` | duration | Opóźnienie między ponowieniami |
+| `owner` | string | Zespół odpowiedzialny za każdy cel, który sam nie podaje `owner` |
 
 Czasy trwania używają składni duration z Go: `500ms`, `10s`, `2m`,
 `1h30m`.
@@ -93,6 +95,7 @@ targets:
     product: jira                # wymagane - zobacz Obsługiwane produkty
     address: https://jira.example.com   # wymagane
     credentials: jira-token      # opcjonalne, nazwa wpisu w credentials:
+    owner: dev-tools             # opcjonalne, zespół odpowiedzialny za cel
     timeout: 15s                 # opcjonalne, nadpisuje defaults.timeout
     path: /rest/api/2/serverInfo # opcjonalne, zależne od produktu - większość sond ma rozsądną wartość domyślną
     method: GET                  # opcjonalne
@@ -113,6 +116,10 @@ jest rozwiązywany automatycznie (zobacz
 [Koncepcje](/pl/concepts/#najpierw-https-poświadczenia-domyślnie-nigdy-nie-są-wysyłane-otwartym-tekstem));
 można też uruchomić `enodia config resolve`, aby zobaczyć, jakiego
 schematu użyłby każdy cel, bez wysyłania jakichkolwiek poświadczeń.
+
+`owner` (od wersji 2.3) to dowolny tekst, który enodia jedynie przekazuje
+dalej: etykieta w [metrykach](/pl/monitoring/), według której można
+kierować alerty, oraz pole w JSON.
 
 `options` to dowolna mapa zależna od produktu — większość sond całkowicie
 ją ignoruje. [`p4d`/`p4p`](/pl/configuration/products/p4d/) są pierwszymi,

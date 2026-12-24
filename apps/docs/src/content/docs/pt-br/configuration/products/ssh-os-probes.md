@@ -45,7 +45,9 @@ pacotes instalados e leem o kernel em execução (`uname -r`/`-m`/`-v`)
 nesse mesmo comando, para a
 [correlação de CVEs por pacote](/pt-br/cve/#cves-por-pacote-para-distribuições-linux).
 A lista de pacotes é armazenada na observação, então um inventário desses
-hosts fica maior — dezenas de KB por host.
+hosts fica maior — dezenas de KB por host. Desde a 2.3, todos eles, exceto
+Astra Linux, RED OS e Alpine, também registram em `origins` quais pacotes
+vieram de um [repositório de terceiros](/pt-br/cve/#pacotes-de-terceiros).
 
 `product:` é sempre declarado explicitamente e verificado contra o campo
 de identidade real, nunca adivinhado a partir da resposta (o mesmo

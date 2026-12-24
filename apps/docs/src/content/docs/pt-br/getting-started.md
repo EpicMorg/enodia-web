@@ -198,5 +198,7 @@ serviços.
 - [Conceitos](/pt-br/concepts/) para as decisões de design por trás de tudo
   isso.
 - [Referência da CLI](/pt-br/cli-reference/) para todos os comandos e flags.
+- [Métricas e alertas](/pt-br/monitoring/) para conectar o enodia ao Zabbix ou
+  ao Prometheus.
 - [Visões](/pt-br/views/) para `lifecycle`, `drift` e `fleet` — não só a
   tabela padrão.

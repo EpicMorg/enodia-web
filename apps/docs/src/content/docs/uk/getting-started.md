@@ -195,5 +195,7 @@ credentials:
 - [Концепції](/uk/concepts/) — архітектурні рішення, що стоять за всім
   цим.
 - [Довідник CLI](/uk/cli-reference/) — кожна команда та прапорець.
+- [Метрики та сповіщення](/uk/monitoring/) — як підключити enodia до
+  Zabbix або Prometheus.
 - [Подання](/uk/views/) — `lifecycle`, `drift` і `fleet`, а не лише
   таблиця за замовчуванням.

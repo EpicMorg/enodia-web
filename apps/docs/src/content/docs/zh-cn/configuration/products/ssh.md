@@ -32,7 +32,7 @@ targets:
 
 ## CVE 关联
 
-配置了 [`cve:` 块](/zh-cn/cve/)时，会与 NVD 和 BDU FSTEC 进行匹配。按 banner 匹配：`OpenSSH_…` 视为 OpenSSH，`dropbear_…` 视为 Dropbear；其他任何 SSH 实现都不会进行查询，而不是被套用 OpenSSH 的 CVE。
+配置了 [`cve:` 块](/zh-cn/cve/)时，会与 NVD 和 BDU FSTEC 进行匹配。按 banner 匹配：`OpenSSH_…` 视为 OpenSSH，`dropbear_…` 视为 Dropbear；其他任何 SSH 实现都不会进行查询，而不是被套用 OpenSSH 的 CVE。banner 不会体现发行版向后移植的修复，因此已打全补丁的主机仍可能被标记；参见[服务目标与主机目标](/zh-cn/cve/#服务目标与主机目标)。
 
 ## 生命周期解析器
 

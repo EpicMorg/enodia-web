@@ -44,7 +44,9 @@ installed packages and read the running kernel (`uname -r`/`-m`/`-v`) in
 that same command, for
 [package-level CVE matching](/en/cve/#package-level-cves-for-linux-distributions).
 The package list is stored in the observation, so an inventory of such
-hosts is larger — tens of KB per host.
+hosts is larger — tens of KB per host. Since 2.3, all of them except Astra
+Linux, RED OS and Alpine also record which packages came from a
+[third-party repository](/en/cve/#third-party-packages), as `origins`.
 
 `product:` is always declared explicitly and verified against the real
 identity field, never guessed from the response (the same principle the

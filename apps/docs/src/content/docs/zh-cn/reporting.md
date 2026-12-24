@@ -1,6 +1,6 @@
 ---
 title: 报告
-description: export --format json/prometheus/html，以及 settings.yaml 会如何改变 HTML 报告。
+description: export --format json/prometheus/html、历史记录，以及 settings.yaml 会如何改变 HTML 报告。
 ---
 
 `enodia export` 以三种格式之一写出报告。三种格式都接受 `--from`（读取现有清单而不是进行收集）和 `-o`/`--output`（文件路径，或 `-` 表示标准输出，即默认值）。
@@ -37,13 +37,21 @@ enodia export --format html -o report.html
 
 `Severity` 和 `RangeText` 是来源自身的原文，逐字保留；`CVSS` 是从中解析出的一个评分，优先选取 CVSS 3.1/3.0，其次是 4.0，再次是 2.0——几乎每个 CVE 在两个来源中都带有 3.x 版本的评分，因此同一列表中的分数保持在同一尺度上。表格视图中的 `CVES` 列统计的是这些条目中不同 CVE 的数量，而不是条目本身的数量。来自厂商自己数据的发现（参见[厂商自己的数据](/zh-cn/cve/#厂商自己的数据)）具有相同的结构，`Source` 设置为 `mariadb`、`atlassian`、`postgresql` 或 `nginx`。
 
-Linux 主机的软件包级发现（请参阅 [CVE 关联](/zh-cn/cve/#linux-发行版的软件包级-cve)）使用相同的结构，其中 `Source` 为 `debian`、`oval` 或 `alpine`，`MatchedName` 为软件包名称，另外还有四个字段：`InstalledVersion`、`FixedVersion`（能消除 `CVEIDs` 中所有 CVE 的版本）、`AdvisoryURL` 和 `Advisories`（该软件包缺少的所有公告）。对于这类主机，清单本身也会变大：每条观测结果都带有一个 `packages` 映射（软件包 → 已安装版本），在 RHEL 系主机上还带有 `modules`（AppStream 模块流）——每台主机几十 KB。
+Linux 主机的软件包级发现（请参阅 [CVE 关联](/zh-cn/cve/#linux-发行版的软件包级-cve)）使用相同的结构，其中 `Source` 为 `debian`、`oval` 或 `alpine`，`MatchedName` 为软件包名称，另外还有四个字段：`InstalledVersion`、`FixedVersion`（能消除 `CVEIDs` 中所有 CVE 的版本）、`AdvisoryURL` 和 `Advisories`（该软件包缺少的所有公告）。当修复仅面向 [Ubuntu Pro](/zh-cn/cve/#需要-ubuntu-pro-的修复) 发布时，`Subscription` 会注明这一点，`FreeFixedVersion` 则是不使用 Ubuntu Pro 时可用的最新版本。对于这类主机，清单本身也会变大：每条观测结果都带有一个 `packages` 映射（软件包 → 已安装版本），在 RHEL 系主机上还带有 `modules`（AppStream 模块流）——每台主机几十 KB。`origins` 说明那些并非发行版自己的软件包由谁构建。
+
+这些[第三方软件包](/zh-cn/cve/#第三方软件包)列在评估结果的 `uncoveredPackages` 中，因为 `cves` 不包含任何关于它们的信息：
+
+```json
+"uncoveredPackages": [
+  { "package": "nginx", "version": "1.30.1-1~trixie", "origin": "nginx" }
+]
+```
+
+目标的 [`owner`](/zh-cn/configuration/#targets) 同时出现在它的观测结果和评估结果中。
 
 ## `--format prometheus`
 
-一个 Prometheus 文本文件，供[`node_exporter` 的 textfile 收集器](https://github.com/prometheus/node_exporter)使用——
-按计划将其写入 `node_exporter` 配置为扫描的位置，与其他任何 textfile 指标一样。
-CVE 发现不会作为指标导出。
+与 `enodia serve` 在 `/metrics` 上提供的指标相同，只是以文件形式输出：各维度的状态、支持终止日期、目标是否响应，以及自 2.3 起按严重级别统计的未修复 CVE。`--state` 会保存每个 CVE 首次出现的日期。指标、状态文件以及适用于 Zabbix 和 Alertmanager 的现成告警，请参阅[指标与告警](/zh-cn/monitoring/)。
 
 ## `--format html`
 
@@ -65,7 +73,7 @@ CVE 发现不会作为指标导出。
 
 ### CVE 列表
 
-配置了 [`cve:` 块](/zh-cn/cve/)后，`compact` 和 `drift` 部分中的 `CVES` 单元格会变成一个链接，用于打开该目标的 CVE 列表：每个 CVE 一行，最严重的排在最前，带有指向 NVD、cve.org 的链接，对于 BDU 的发现还带有 bdu.fstec.ru 页面的链接，评分以彩色徽章显示（`CRITICAL · CVSS 3.1 9.8`）。当 BDU 收录了该 CVE 时，描述使用 BDU 的俄文文本，否则使用 NVD 的英文文本。软件包级发现则是每个软件包一行（`linux 6.12.107-1 → 6.12.111-1`），链接到包含该修复的公告，该软件包的 CVE 列表折叠在下方。它是纯 CSS 实现（一个 `:target` 模态框），因此在完全没有脚本的 `inline` 模式下同样可用。
+配置了 [`cve:` 块](/zh-cn/cve/)后，`compact` 和 `drift` 部分中的 `CVES` 单元格会变成一个链接，用于打开该目标的 CVE 列表：每个 CVE 一行，最严重的排在最前，带有指向 NVD、cve.org 的链接，对于 BDU 的发现还带有 bdu.fstec.ru 页面的链接，评分以彩色徽章显示（`CRITICAL · CVSS 3.1 9.8`）。当 BDU 收录了该 CVE 时，描述使用 BDU 的俄文文本，否则使用 NVD 的英文文本。软件包级发现则是每个软件包一行（`linux 6.12.107-1 → 6.12.111-1`），链接到包含该修复的公告，该软件包的 CVE 列表折叠在下方，需要 Ubuntu Pro 才能获得修复时会加以标注。未经检查的第三方软件包列在它们之后。它是纯 CSS 实现（一个 `:target` 模态框），因此在完全没有脚本的 `inline` 模式下同样可用。
 
 ### CDN 模式下的行颜色
 
@@ -100,4 +108,22 @@ enodia 本身或任何发布产物中；每份 CDN 模式的报告都会在其�
 
 按计划运行 `enodia collect -o "$(date +%F).jsonl"`，就已经能生成 `enodia history`
 所需的大部分内容——一个存放按日期命名的清单的目录。`history --dir <that directory>` 会读取其中的每个
-`*.jsonl` 文件，并按各自的收集时间对每个文件进行评估，为每个目标 ID 构建一条时间线。请参阅[CLI 参考](/zh-cn/cli-reference/#enodia-history)。
+`*.jsonl` 文件，并按各自的收集时间对每个文件进行评估，为每个目标 ID 构建一条时间线。自 2.3 起，`CHANGE` 列会说明各快照之间发生了什么：
+
+```console
+$ enodia history --dir inventories
+ID           DATE        VERSION  PATCH    LIFECYCLE  BRANCH   SEVERITY  CHANGE
+web01        2026-12-23  13.6     behind   active     latest   warn      -
+web01        2026-12-24  13.6     behind   active     latest   warn      packages rolled back: openssl 3.5.1-1 -> 3.5.0-1
+web01-nginx  2026-12-21  1.30.1   behind   active     newer    warn      -
+web01-nginx  2026-12-22  1.30.5   behind   active     newer    warn      upgrade
+web01-nginx  2026-12-23  -        unknown  unknown    unknown  warn      -
+web01-nginx  2026-12-24  1.30.1   behind   active     newer    warn      rollback from 1.30.5
+```
+
+- 每个版本都与最后一个已知版本比较，探测失败的快照会被跳过。
+- `changed from <version>` 表示 enodia 无法判断两者中哪个更新：例如 git 提交，或 `13.6` 被读取为 `13`。
+- 对于主机，会指出退回到旧版本的软件包：表格中最多三个，`--format json` 中则全部列出（`packageRollbacks`，与 `change` 和 `previousVersion` 并列）。已升级的软件包不会列出。
+- 如果回滚在两次快照之间又被撤销，则不会留下任何痕迹；以上这些都不影响 `SEVERITY`。
+
+请参阅 [CLI 参考](/zh-cn/cli-reference/#enodia-history)。

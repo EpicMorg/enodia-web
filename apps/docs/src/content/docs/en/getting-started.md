@@ -189,5 +189,7 @@ Secrets never need to live in the same file as your service inventory.
 
 - [Concepts](/en/concepts/) for the design decisions behind all of this.
 - [CLI reference](/en/cli-reference/) for every command and flag.
+- [Metrics and alerts](/en/monitoring/) to hook enodia up to Zabbix or
+  Prometheus.
 - [Views](/en/views/) for `lifecycle`, `drift`, and `fleet` — not just
   the default table.

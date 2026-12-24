@@ -24,7 +24,7 @@ subjacente e teria sido a coisa errada para usar na correspondência.
 
 ## Correlação de CVEs
 
-Correlacionado **por pacote instalado** com o OVAL da Canonical para a base Ubuntu do host (`UBUNTU_CODENAME` do os-release, registrado como `extra.codename`; o arquivo vai em `cve.oval.path`). A sonda também lista os pacotes binários instalados (`dpkg-query`) e lê `uname -r`/`-m`/`-v` na mesma ida e volta SSH — armazenados como `packages` da observação, e `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. Só são informadas as CVEs com uma correção mais nova do que a instalada, um achado por pacote, com link para o seu USN. Consulte [Correlação de CVEs](/pt-br/cve/#cves-por-pacote-para-distribuições-linux).
+Correlacionado **por pacote instalado** com o OVAL da Canonical para a base Ubuntu do host (`UBUNTU_CODENAME` do os-release, registrado como `extra.codename`; o arquivo vai em `cve.oval.path`). A sonda também lista os pacotes binários instalados (`dpkg-query`) e lê `uname -r`/`-m`/`-v` na mesma ida e volta SSH — armazenados como `packages` da observação, e `extra.kernelRelease`, `extra.arch`, `extra.kernelVersion`. Só são informadas as CVEs com uma correção mais nova do que a instalada, um achado por pacote, com link para o seu USN. As correções publicadas apenas para o Ubuntu Pro são [sinalizadas como tal](/pt-br/cve/#correções-que-exigem-o-ubuntu-pro). Os pacotes de [repositórios de terceiros](/pt-br/cve/#pacotes-de-terceiros) são, em vez disso, informados como não cobertos. Consulte [Correlação de CVEs](/pt-br/cve/#cves-por-pacote-para-distribuições-linux).
 
 ## Resolvedor de ciclo de vida
 

@@ -390,8 +390,9 @@ arquivos via cron passa a valer sem reiniciar o servidor.
   `drift`](/pt-br/views/): o número de CVEs distintas que afetam aquela
   versão exata. `-` significa nenhum achado — nenhuma afeta aquela versão,
   não há bloco `cve:` ou o enodia não faz correspondência para o produto
-  (veja abaixo); a coluna em si está sempre presente. As visões
-  `lifecycle` e `fleet` não têm essa coluna.
+  (veja abaixo); a coluna em si está sempre presente. O `(N not covered)`
+  depois dele conta os [pacotes de terceiros](#pacotes-de-terceiros) que não
+  foram verificados. As visões `lifecycle` e `fleet` não têm essa coluna.
 - **`export --format html`** — a mesma coluna, com um link que abre uma
   lista por alvo: uma linha por CVE, da mais grave para a menos grave, com
   links para o NVD, o cve.org e, para achados do BDU, a página em
@@ -413,7 +414,9 @@ arquivos via cron passa a valer sem reiniciar o servidor.
   correspondente do NVD. Os achados por pacote (fonte `debian`, `oval` ou
   `alpine`) também trazem as versões instalada e corrigida — consulte
   [Relatórios](/pt-br/reporting/#--format-json).
-- **`export --format prometheus`** — nenhum dado de CVE.
+- **`export --format prometheus`** e o `/metrics` do `serve` — desde a 2.3,
+  quantas CVEs estão abertas em cada alvo, por severidade, e desde quando.
+  Consulte [Métricas e alertas](/pt-br/monitoring/).
 
 **As CVEs não afetam a severidade nem o código de saída.** A `SEVERITY`
 continua sendo calculada apenas a partir dos eixos patch/ciclo de vida/ramo,
@@ -501,6 +504,42 @@ lado do seu alvo [`proxmox`](/pt-br/configuration/products/proxmox/) via
 API. O pacote `linux` do Debian só é correlacionado com um kernel Debian em
 execução, então o kernel próprio do Proxmox não é confundido com um.
 
+### Pacotes de terceiros
+
+Desde a 2.3, os pacotes que não foram compilados pela distribuição (EPEL,
+Remi, nginx.org, qualquer outro repositório) ficam fora da correspondência:
+os dados de segurança dela não os descrevem. Em vez disso, eles são contados
+ao lado das CVEs:
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+O relatório HTML os lista com a sua origem, e o JSON os traz como
+[`uncoveredPackages`](/pt-br/reporting/#--format-json). Para que esse software
+seja verificado, adicione um alvo para o próprio serviço (veja
+[abaixo](#alvos-de-serviço-e-alvos-de-host)).
+
+Isso funciona em `debian`, `ubuntu`, `linuxmint`, `rhel`, `rocky-linux`,
+`almalinux` e `oracle-linux`. A origem vem do host, sem root:
+`apt-cache policy` para o dpkg, a tag `VENDOR` para o rpm. Um pacote cuja
+origem o host não consegue informar (um `.deb` instalado à mão, por exemplo)
+continua sendo correlacionado pelo nome, assim como todos os pacotes em
+`astra-linux`, `redos` e `alpine-linux`. Um espelho interno conta como a
+distribuição, seja qual for o nome que ele se dê, desde que ofereça a `libc6`.
+
+### Correções que exigem o Ubuntu Pro
+
+Os dados da Canonical listam as correções publicadas apenas para assinantes do
+Ubuntu Pro ao lado das comuns. Desde a 2.3, um achado com uma correção dessas
+informa "needs Ubuntu Pro" e indica a versão mais nova disponível sem ele, se
+houver. O host está de fato vulnerável, então o achado permanece.
+
+O enodia não verifica se um host está vinculado ao Ubuntu Pro, então os
+vinculados também recebem a observação.
+
 ### Correspondência sensível à edição
 
 GitLab, HashiCorp Vault, Nextcloud e MongoDB publicam listas de CVEs
@@ -554,6 +593,54 @@ implementação de SSH, então a correspondência é feita pelo banner:
 `OpenSSH_…` consulta o OpenSSH, `dropbear_…` consulta o Dropbear, e qualquer
 outra pilha SSH não recebe consulta alguma, em vez de herdar as CVEs do
 OpenSSH.
+
+## Alvos de serviço e alvos de host
+
+A correspondência de CVEs é feita de duas formas distintas, dependendo do
+alvo:
+
+| | Alvo de serviço (`nginx`, `ssh`, `postgresql`, …) | Alvo de host (`debian`, `ubuntu`, `rocky-linux`, …) |
+|---|---|---|
+| Versão usada | a que o serviço em execução informa | os pacotes instalados, via SSH |
+| Comparada com | BDU, NVD, os dados do próprio fornecedor | os dados de segurança da própria distribuição |
+| Backports da distribuição | não são vistos: um pacote corrigido ainda pode ser marcado | são vistos |
+| CVEs que a distribuição ainda não corrigiu | são mostradas | ficam de fora |
+| Pacotes de terceiros, contêineres, instalações manuais | verificados, se o produto tiver correspondência | não verificados |
+
+**Os backports causam a maior parte das divergências.** As distribuições
+corrigem uma CVE sem mudar a versão upstream. O Ubuntu 24.04 traz o OpenSSH
+9.6p1 e corrigiu a CVE-2024-6387 no pacote `1:9.6p1-3ubuntu13.3`; o serviço
+continua informando 9.6p1, e o NVD lista como vulnerável tudo a partir da 8.6
+e antes da 9.8. Por isso, um alvo `ssh` em um host totalmente atualizado mostra
+essa CVE, e um alvo `ubuntu` no mesmo host não. O enodia não usa um para anular
+o outro: esconder uma CVE real é pior do que mostrar uma que precisa ser
+conferida.
+
+**Qual alvo adicionar:**
+
+- **Software dos pacotes da própria distribuição** — o alvo de host. É nele que
+  você deve confiar para CVEs. Um alvo de serviço continua útil para o ciclo de
+  vida e a versão.
+- **Software do repositório do fornecedor** (nginx.org, PGDG, Remi), **um
+  contêiner, um arquivo compactado ou um appliance** — um alvo de serviço.
+- **Um servidor com os dois** — os dois alvos, com ids diferentes:
+
+```yaml
+targets:
+  - id: web01             # o sistema e tudo o que foi instalado a partir do Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx instalado a partir do nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+Quando os dois divergirem sobre um pacote da distribuição, procure a CVE no
+tracker da distribuição. "Fixed" em uma versão igual ou anterior à instalada
+significa que o achado do serviço se deve a um backport. "Vulnerable" significa
+que ainda não há correção, o que o alvo de host não informa.
 
 ## Dados dos próprios fornecedores
 
@@ -668,8 +755,8 @@ nginx/Windows são ignorados.
   achados de pacotes. O Alpine edge não tem branch numerado e também não
   recebe nenhum. O OVAL não é avaliado como um interpretador completo: as
   chaves de assinatura dos pacotes não são verificadas, então um pacote de
-  terceiros com o nome de um pacote da distribuição é comparado como se
-  fosse da distribuição. Os pacotes de kernel do Astra Linux são comparados
+  terceiros cuja [origem não é conhecida](#pacotes-de-terceiros) é comparado
+  como se fosse da distribuição. Os pacotes de kernel do Astra Linux são comparados
   como instalados, e não como em execução.
 - **As condições multiproduto do NVD** ("vulnerável apenas com a
   biblioteca Y") não são avaliadas — uma sonda informa um produto por alvo,

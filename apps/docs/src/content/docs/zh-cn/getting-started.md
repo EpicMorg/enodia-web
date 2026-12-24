@@ -148,4 +148,5 @@ credentials:
 
 - [核心概念](/zh-cn/concepts/)：了解这一切背后的设计决策。
 - [CLI 参考](/zh-cn/cli-reference/)：了解每一条命令和标志。
+- [指标与告警](/zh-cn/monitoring/)：将 enodia 接入 Zabbix 或 Prometheus。
 - [视图](/zh-cn/views/)：了解 `lifecycle`、`drift` 和 `fleet`——而不仅仅是默认表格。

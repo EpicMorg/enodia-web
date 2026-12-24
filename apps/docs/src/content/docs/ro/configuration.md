@@ -21,6 +21,7 @@ defaults:                            # opțional
   concurrency: 5
   retries: 2
   backoff: 500ms
+  owner: platform
 cve:                                 # opțional, vedeți „Corelare CVE”
   bdu:
     path: vulxml.zip
@@ -61,6 +62,7 @@ pentru o anumită țintă.
 | `concurrency` | int | Câte ținte sunt sondate simultan |
 | `retries` | int | Numărul de reîncercări — doar `ErrUnreachable` este reîncercat; o credențială respinsă nu va reuși la a doua încercare |
 | `backoff` | duration | Întârzierea dintre reîncercări |
+| `owner` | string | Echipa responsabilă pentru fiecare țintă care nu indică ea însăși un `owner` |
 
 Duratele folosesc sintaxa de durată din Go: `500ms`, `10s`, `2m`,
 `1h30m`.
@@ -94,6 +96,7 @@ targets:
     product: jira                # obligatoriu - vedeți Produse acceptate
     address: https://jira.example.com   # obligatoriu
     credentials: jira-token      # opțional, numele unei intrări din credentials:
+    owner: dev-tools             # opțional, echipa responsabilă pentru ea
     timeout: 15s                 # opțional, suprascrie defaults.timeout
     path: /rest/api/2/serverInfo # opțional, specific produsului - majoritatea sondelor au o valoare implicită rezonabilă
     method: GET                  # opțional
@@ -113,6 +116,10 @@ singură. Un host simplu, fără prefixul `https://`/`http://`, este
 rezolvat automat (consultați [Concepte](/ro/concepts/#https-mai-întâi-credențialele-nu-sunt-niciodată-trimise-în-clar-în-mod-implicit))
 sau puteți rula `enodia config resolve` pentru a vedea ce schemă ar
 folosi fiecare țintă, fără a trimite nicio credențială.
+
+`owner` (începând cu 2.3) este text liber pe care enodia doar îl transmite
+mai departe: o etichetă în [metrici](/ro/monitoring/), după care puteți
+direcționa alertele, și un câmp în JSON.
 
 `options` este o hartă liberă, specifică fiecărui produs — majoritatea
 sondelor o ignoră complet. [`p4d`/`p4p`](/ro/configuration/products/p4d/)

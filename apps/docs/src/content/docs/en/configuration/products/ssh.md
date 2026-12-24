@@ -39,7 +39,7 @@ than treated as part of the version.
 
 ## CVE correlation
 
-Matched against NVD and БДУ ФСТЭК when a [`cve:` block](/en/cve/) is configured. Matched by banner: `OpenSSH_…` as OpenSSH, `dropbear_…` as Dropbear; any other SSH implementation gets no lookup rather than OpenSSH's CVEs.
+Matched against NVD and БДУ ФСТЭК when a [`cve:` block](/en/cve/) is configured. Matched by banner: `OpenSSH_…` as OpenSSH, `dropbear_…` as Dropbear; any other SSH implementation gets no lookup rather than OpenSSH's CVEs. The banner doesn't show fixes the distribution backported, so a fully patched host can still be flagged; see [Service targets and host targets](/en/cve/#service-targets-and-host-targets).
 
 ## Lifecycle resolver
 

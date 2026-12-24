@@ -71,6 +71,7 @@ json/prometheus, which always carry every observation and assessment.
 --format string     output format: json, prometheus, or html (default "json")
 --from string       read an existing inventory instead of collecting
 -o, --output string  output file, or - for stdout (default "-")
+--state string       prometheus only: file remembering when each CVE was first seen and what was last known about a target that doesn't answer
 --view string        html only: restrict the report to one view (compact, lifecycle, drift, fleet); default is all four
 --warn-days int       warn this many days before a lifecycle boundary is reached
 ```
@@ -177,6 +178,7 @@ Endpoints: / (HTML, all four views), /report.json, /metrics
 --fail-on strings     escalate an axis value to a hard failure (repeatable) - reflected in the served report, not a process exit code
 --interval duration    how often to refresh the snapshot (default 1h0m0s)
 --listen string         address to listen on (default ":8080")
+--state string          file remembering when each CVE was first seen and what was last known about a target that doesn't answer
 --warn-days int          warn this many days before a lifecycle boundary is reached
 ```
 
@@ -192,6 +194,6 @@ Endpoints: / (HTML, all four views), /report.json, /metrics
 
 ## `enodia completion`
 
-Генерирует скрипт автодополнения для шелла. Запусти
+Генерирует скрипт автодополнения для шелла. Запустите
 `enodia completion --help` для конкретного шелла (bash, zsh, fish,
 powershell).

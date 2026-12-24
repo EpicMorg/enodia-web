@@ -13,6 +13,62 @@ konfiguracji. Tagi mają postać `MAJOR.MINOR.PATCH+BUILD`, bez prefiksu
 ponownej kompilacji bez zmian funkcjonalnych, a nie do omijania
 rzeczywistego podbicia wersji.
 
+## 2.3.0+0 — 2026-12-24
+
+CVE trafiają do monitoringu: [`/metrics`](/pl/monitoring/) liczy je według
+ważności i właściciela oraz podaje, od kiedy są otwarte, a do tego
+dochodzą gotowe alerty dla Zabbiksa i Alertmanagera. Pakiety
+z zewnętrznych repozytoriów są zgłaszane jako nieobjęte sprawdzaniem,
+zamiast być dopasowywane do danych dystrybucji, a poprawki wymagające
+Ubuntu Pro są oznaczone. Istniejące konfiguracje działają bez zmian;
+nowych sond nie ma.
+
+### Dodano
+
+- [Metryki Prometheus dla CVE](/pl/monitoring/#metryki): `enodia_cves`
+  liczy otwarte CVE każdego celu według zakresu, ważności i dostępności
+  poprawki, a `enodia_cve_oldest_seen_timestamp_seconds` podaje, od kiedy
+  są otwarte. Nowe są też `enodia_probe_success`
+  i `enodia_last_success_timestamp_seconds`.
+- [`--state`](/pl/monitoring/#plik-stanu) dla `serve`
+  i `export --format prometheus`: plik, który zachowuje te daty między
+  uruchomieniami, a także ostatnie znane CVE celu, który nie odpowiada.
+- [`owner`](/pl/configuration/#targets) w celu lub w `defaults`:
+  odpowiedzialny zespół, jako etykieta w metrykach i pole w JSON.
+- [Gotowe alerty](/pl/monitoring/#alerty) oparte na metrykach: szablon
+  Zabbix (6.0 oraz od 7.0 do 8.0) i reguły Prometheus dla Alertmanagera.
+- [Pakiety zewnętrzne](/pl/cve/#pakiety-zewnętrzne) na hoście (EPEL,
+  Remi, nginx.org, dowolne inne repozytorium) są zgłaszane jako „not
+  covered” obok liczby jego CVE, wymieniane wraz z pochodzeniem
+  w raporcie HTML oraz jako `uncoveredPackages` w JSON. Działa to dla
+  Debiana, Ubuntu, Linux Mint i rodziny RHEL.
+- Znaleziska dla Ubuntu informują, gdy poprawka jest
+  [opublikowana tylko dla Ubuntu Pro](/pl/cve/#poprawki-wymagające-ubuntu-pro),
+  i jaka wersja jest dostępna bez niego, o ile taka istnieje: w raporcie
+  HTML, a w JSON jako `Subscription` i `FreeFixedVersion`.
+- [`enodia history`](/pl/reporting/#historia-na-podstawie-wielu-inwentarzy) ma
+  kolumnę `CHANGE`: `upgrade`, `rollback from <version>` lub
+  `changed from <version>`, gdy kolejności nie da się ustalić. Podaje też
+  nazwy pakietów, które na hoście wróciły do starszej wersji. W JSON:
+  `change`, `previousVersion`, `packageRollbacks`.
+
+### Zmieniono
+
+- Pakiety zewnętrzne nie są już porównywane z danymi bezpieczeństwa
+  dystrybucji, które ich nie opisują. Pakiet, którego pochodzenia host nie
+  potrafi określić, jest nadal dopasowywany jak dotychczas.
+- `enodia_target_info` ma nową etykietę `owner`.
+- Pamięć podręczna sparsowanych BDU i NVD jest po aktualizacji
+  jednorazowo przebudowywana, co wydłuża pierwsze uruchomienie.
+- `golang.org/x/crypto` zaktualizowano do 0.60.0.
+
+### Naprawiono
+
+- `enodia history` ocenia
+  [SonarQube Community Build](/pl/configuration/products/sonarqube/)
+  według jego własnego kalendarza wsparcia, tak jak już robiło to `check`,
+  a nie według kalendarza SonarQube Server.
+
 ## 2.2.1+0 — 2026-10-27
 
 Wydanie konserwacyjne: sondy przestają potykać się o własne sprawdzanie

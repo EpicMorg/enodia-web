@@ -199,5 +199,7 @@ usług.
 - [Koncepcje](/pl/concepts/) — decyzje projektowe stojące za tym
   wszystkim.
 - [Dokumentacja CLI](/pl/cli-reference/) — każde polecenie i flaga.
+- [Metryki i alerty](/pl/monitoring/) — podłączenie enodia do Zabbiksa
+  lub Prometheusa.
 - [Widoki](/pl/views/) — `lifecycle`, `drift` i `fleet`, a nie tylko
   domyślna tabela.

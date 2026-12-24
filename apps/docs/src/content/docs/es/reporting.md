@@ -1,6 +1,6 @@
 ---
 title: Informes
-description: "export --format json/prometheus/html, y qué cambia settings.yaml en el informe HTML."
+description: "export --format json/prometheus/html, el historial y qué cambia settings.yaml en el informe HTML."
 ---
 
 `enodia export` escribe un informe en uno de tres formatos. Los tres
@@ -63,18 +63,35 @@ usan la misma forma, con `Source` igual a `debian`, `oval` o `alpine`,
 `MatchedName` igual al paquete, y cuatro campos más:
 `InstalledVersion`, `FixedVersion` (la versión que cierra todas las CVE
 de `CVEIDs`), `AdvisoryURL` y `Advisories` (todos los avisos que le
-faltan al paquete). El propio inventario también crece para estos hosts:
+faltan al paquete). Cuando una corrección se publica solo para
+[Ubuntu Pro](/es/cve/#correcciones-que-requieren-ubuntu-pro), `Subscription` lo indica
+y `FreeFixedVersion` es la versión más reciente disponible sin él. El propio inventario también crece para estos hosts:
 cada observación incluye un mapa `packages` (paquete → versión
 instalada) y, en los hosts de la familia RHEL, `modules` (streams de
-AppStream): decenas de KB por host.
+AppStream): decenas de KB por host. `origins` indica quién compiló los
+paquetes que no son de la propia distribución.
+
+Esos [paquetes de terceros](/es/cve/#paquetes-de-terceros) se enumeran en
+el campo `uncoveredPackages` de la evaluación, ya que `cves` no dice nada
+sobre ellos:
+
+```json
+"uncoveredPackages": [
+  { "package": "nginx", "version": "1.30.1-1~trixie", "origin": "nginx" }
+]
+```
+
+El [`owner`](/es/configuration/#targets) de un destino figura tanto en su
+observación como en su evaluación.
 
 ## `--format prometheus`
 
-Un archivo de texto de Prometheus, pensado para el
-[recopilador textfile de `node_exporter`](https://github.com/prometheus/node_exporter):
-escríbalo de forma programada en algún lugar que `node_exporter` tenga
-configurado para explorar, como cualquier otra métrica de textfile. Los
-hallazgos de CVE no se exportan como métricas.
+Las mismas métricas que `enodia serve` ofrece en `/metrics`, como archivo:
+el estado en cada eje, las fechas de fin de soporte, si el destino
+respondió y, desde la 2.3, sus CVE abiertas por severidad. `--state`
+conserva la fecha en que se vio por primera vez cada CVE. Las métricas, el
+archivo de estado y las alertas listas para usar en Zabbix y Alertmanager
+se describen en [Métricas y alertas](/es/monitoring/).
 
 ## `--format html`
 
@@ -130,7 +147,9 @@ página de bdu.fstec.ru, y la puntuación como insignias de color
 cuando BDU tiene la CVE y, en caso contrario, el texto en inglés de NVD.
 Los hallazgos a nivel de paquete son una línea por paquete
 (`linux 6.12.107-1 → 6.12.111-1`), enlazada al aviso que incluye la
-corrección, con la lista de CVE del paquete plegada debajo.
+corrección, con la lista de CVE del paquete plegada debajo, y marcada
+cuando la corrección requiere Ubuntu Pro. Los paquetes de terceros que no
+se comprobaron se enumeran a continuación.
 Es CSS puro (un modal `:target`), así que funciona igual en el modo
 `inline` sin ningún script.
 
@@ -185,4 +204,29 @@ produce la mayor parte de lo que necesita `enodia history`: un directorio
 de inventarios fechados. `history --dir <that directory>` lee todos los
 archivos `*.jsonl` que contiene y evalúa cada uno según su propio momento
 de recopilación, construyendo una línea temporal por ID de destino.
+Desde la 2.3, la columna `CHANGE` indica qué ocurrió entre una instantánea
+y otra:
+
+```console
+$ enodia history --dir inventories
+ID           DATE        VERSION  PATCH    LIFECYCLE  BRANCH   SEVERITY  CHANGE
+web01        2026-12-23  13.6     behind   active     latest   warn      -
+web01        2026-12-24  13.6     behind   active     latest   warn      packages rolled back: openssl 3.5.1-1 -> 3.5.0-1
+web01-nginx  2026-12-21  1.30.1   behind   active     newer    warn      -
+web01-nginx  2026-12-22  1.30.5   behind   active     newer    warn      upgrade
+web01-nginx  2026-12-23  -        unknown  unknown    unknown  warn      -
+web01-nginx  2026-12-24  1.30.1   behind   active     newer    warn      rollback from 1.30.5
+```
+
+- Cada versión se compara con la última conocida, omitiendo las
+  instantáneas en las que falló la sonda.
+- `changed from <version>` significa que enodia no puede determinar cuál de
+  las dos es más reciente: commits de git, o `13.6` leído como `13`.
+- En los hosts se nombran los paquetes que volvieron a una versión
+  anterior: hasta tres en la tabla y todos en `--format json`
+  (`packageRollbacks`, junto a `change` y `previousVersion`). Los paquetes
+  actualizados no se enumeran.
+- Una reversión deshecha entre dos instantáneas no deja rastro, y nada de
+  esto afecta a `SEVERITY`.
+
 Consulte [Referencia de la CLI](/es/cli-reference/#enodia-history).

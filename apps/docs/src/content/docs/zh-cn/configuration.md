@@ -17,6 +17,7 @@ defaults:                            # 可选
   concurrency: 5
   retries: 2
   backoff: 500ms
+  owner: platform
 cve:                                 # 可选，见“CVE 关联”
   bdu:
     path: vulxml.zip
@@ -54,6 +55,7 @@ targets: []                          # 您的服务
 | `concurrency` | int | 同时探测多少个目标 |
 | `retries` | int | 重试次数——只有 `ErrUnreachable` 会被重试；被拒绝的凭据在第二次尝试时也不会变好 |
 | `backoff` | duration | 两次重试之间的延迟 |
+| `owner` | string | 负责所有未自行指定 `owner` 的目标的团队 |
 
 时长使用 Go 的 duration 语法：`500ms`、`10s`、`2m`、`1h30m`。
 
@@ -72,6 +74,7 @@ targets:
     product: jira                # 必需——见“支持的产品”
     address: https://jira.example.com   # 必需
     credentials: jira-token      # 可选，credentials: 中某个条目的名称
+    owner: dev-tools             # 可选，负责该目标的团队
     timeout: 15s                 # 可选，覆盖 defaults.timeout
     path: /rest/api/2/serverInfo # 可选，因产品而异——大多数探针都有合理的默认值
     method: GET                  # 可选
@@ -88,6 +91,8 @@ targets:
 
 `address` 完全按照您平时输入的方式书写——每个探针会自行解析它。没有 `https://`/`http://`
 前缀的裸主机名会被自动解析（请参阅[核心概念](/zh-cn/concepts/#https-优先默认绝不以明文发送凭据)），您也可以运行 `enodia config resolve`，在不发送任何凭据的情况下查看每个目标将使用哪种协议。
+
+`owner`（自 2.3 起）是自由文本，enodia 只负责原样传递：在[指标](/zh-cn/monitoring/)中是一个标签，可用于路由告警；在 JSON 中是一个字段。
 
 `options` 是一个因产品而异的自由格式映射——大多数探针完全忽略它。[`p4d`/`p4p`](/zh-cn/configuration/products/p4d/)
 是最先真正读取它的探针：`options.binary` 会覆盖它们所调用的 `p4` CLI 的路径。[`freeradius`](/zh-cn/configuration/products/freeradius/) 读取 `options.container`（以及 `options.container_runtime`），用于找到运行在 Docker 或 Podman 中的 FreeRADIUS，[`postgresql`](/zh-cn/configuration/products/postgresql/#数据库) 读取 `options.database`。

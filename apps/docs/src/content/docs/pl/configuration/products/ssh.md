@@ -41,7 +41,7 @@ implementacji. Końcowy komentarz dystrybucji (np. sufiks Ubuntu
 
 ## Korelacja CVE
 
-Dopasowywany do NVD i BDU FSTEC, gdy skonfigurowano [blok `cve:`](/pl/cve/). Dopasowanie według banera: `OpenSSH_…` jako OpenSSH, `dropbear_…` jako Dropbear; każda inna implementacja SSH nie jest wyszukiwana, zamiast otrzymać CVE OpenSSH.
+Dopasowywany do NVD i BDU FSTEC, gdy skonfigurowano [blok `cve:`](/pl/cve/). Dopasowanie według banera: `OpenSSH_…` jako OpenSSH, `dropbear_…` jako Dropbear; każda inna implementacja SSH nie jest wyszukiwana, zamiast otrzymać CVE OpenSSH. Baner nie pokazuje poprawek przeniesionych przez dystrybucję (backportów), więc w pełni załatany host nadal może zostać oznaczony; zobacz [Cele-usługi i cele-hosty](/pl/cve/#cele-usługi-i-cele-hosty).
 
 ## Resolver cyklu życia
 

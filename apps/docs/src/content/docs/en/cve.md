@@ -370,8 +370,9 @@ from cron takes effect without restarting the server.
   views](/en/views/): the number of distinct CVEs affecting that exact
   version. `-` means no findings — none affect that version, there's no `cve:`
   block, or enodia doesn't match the product (see below); the column
-  itself is always there. `lifecycle` and `fleet` don't carry
-  the column.
+  itself is always there. `(N not covered)` after it counts
+  [third-party packages](#third-party-packages) that weren't checked.
+  `lifecycle` and `fleet` don't carry the column.
 - **`export --format html`** — the same column with an info link opening
   a per-target list: one line per CVE, most severe first, with links to
   NVD, cve.org and, for БДУ findings, the bdu.fstec.ru page; БДУ's
@@ -391,7 +392,9 @@ from cron takes effect without restarting the server.
   and once per matching NVD CPE. Package-level findings (source
   `debian`, `oval` or `alpine`) also carry the installed and fixed
   versions — see [Reporting](/en/reporting/#--format-json).
-- **`export --format prometheus`** — no CVE data.
+- **`export --format prometheus`** and `serve`'s `/metrics` — since 2.3,
+  how many CVEs are open on each target by severity, and since when. See
+  [Metrics and alerts](/en/monitoring/).
 
 **CVEs don't affect severity or the exit code.** `SEVERITY` is still
 computed from the patch/lifecycle/branch axes only, and `--fail-on`
@@ -479,6 +482,41 @@ next to its API [`proxmox`](/en/configuration/products/proxmox/) one.
 Debian's `linux` package is only matched against a running Debian
 kernel, so Proxmox's own kernel isn't mistaken for one.
 
+### Third-party packages
+
+Since 2.3, packages the distribution didn't build (EPEL, Remi, nginx.org,
+any other repository) are left out of the matching: its security data
+doesn't describe them. They're counted next to the CVEs instead:
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+The HTML report lists them with their origin, and JSON has them as
+[`uncoveredPackages`](/en/reporting/#--format-json). To have that software
+checked, add a target for the service itself (see
+[below](#service-targets-and-host-targets)).
+
+This works on `debian`, `ubuntu`, `linuxmint`, `rhel`, `rocky-linux`,
+`almalinux` and `oracle-linux`. The origin comes from the host, without
+root: `apt-cache policy` for dpkg, the `VENDOR` tag for rpm. A package
+whose origin the host can't tell (a `.deb` installed by hand, say) is
+still matched by name, and so is every package on `astra-linux`, `redos`
+and `alpine-linux`. An internal mirror counts as the distribution, whatever
+it calls itself, as long as it offers `libc6`.
+
+### Fixes that need Ubuntu Pro
+
+Canonical's data lists fixes published only for Ubuntu Pro subscribers next
+to ordinary ones. Since 2.3 a finding with such a fix says "needs Ubuntu
+Pro", and names the newest version available without it, if there is one.
+The host really is vulnerable, so the finding stays.
+
+enodia doesn't check whether a host is attached to Ubuntu Pro, so attached
+ones get the note as well.
+
 ### Edition-aware matching
 
 GitLab, HashiCorp Vault, Nextcloud and MongoDB publish separate CVE
@@ -527,6 +565,52 @@ The [`ssh`](/en/configuration/products/ssh/) probe covers any SSH
 implementation, so it's matched by banner: `OpenSSH_…` looks up
 OpenSSH, `dropbear_…` looks up Dropbear, and any other SSH stack gets no
 lookup rather than borrowing OpenSSH's CVEs.
+
+## Service targets and host targets
+
+CVEs are matched in two separate ways, depending on the target:
+
+| | Service target (`nginx`, `ssh`, `postgresql`, …) | Host target (`debian`, `ubuntu`, `rocky-linux`, …) |
+|---|---|---|
+| Version it uses | what the running service reports | installed packages, over SSH |
+| Compared with | БДУ, NVD, the vendor's own data | the distribution's own security data |
+| Distribution backports | not seen: a patched package can still be flagged | seen |
+| CVEs the distribution hasn't fixed yet | shown | left out |
+| Third-party packages, containers, manual installs | checked, if the product is matched | not checked |
+
+**Backports cause most of the disagreements.** Distributions fix a CVE
+without changing the upstream version. Ubuntu 24.04 ships OpenSSH 9.6p1 and
+fixed CVE-2024-6387 in package `1:9.6p1-3ubuntu13.3`; the service still
+reports 9.6p1, and NVD lists everything from 8.6 up to 9.8 as vulnerable. So
+an `ssh` target on a fully updated host shows that CVE, and an `ubuntu`
+target on the same host doesn't. enodia doesn't cancel one with the other:
+hiding a real CVE is worse than showing one that needs a second look.
+
+**Which target to add:**
+
+- **Software from the distribution's own packages** — the host target. It's
+  the one to trust for CVEs. A service target is still useful for lifecycle
+  and version.
+- **Software from the vendor's repository** (nginx.org, PGDG, Remi), **a
+  container, an archive or an appliance** — a service target.
+- **A server with both** — both targets, under different ids:
+
+```yaml
+targets:
+  - id: web01             # the system and everything installed from Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx installed from nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+When the two disagree about a distribution package, look the CVE up on the
+distribution's tracker. "Fixed" at or below the installed version means the
+service finding is a backport. "Vulnerable" means there's no fix yet, which
+the host target doesn't report.
 
 ## Vendors' own data
 
@@ -634,8 +718,8 @@ stay flagged; advisories for nginx/Windows only are skipped.
   trixie, testing, sid) — older hosts get no package findings. Alpine
   edge has no numbered branch and gets none either. OVAL isn't evaluated
   as a full interpreter: package signing keys aren't checked, so a
-  third-party package with a distribution package's name is compared as
-  if it were the distribution's. Astra Linux's kernel packages are
+  third-party package whose [origin isn't known](#third-party-packages) is
+  compared as if it were the distribution's. Astra Linux's kernel packages are
   compared as installed, not as running.
 - **NVD's multi-product conditions** ("vulnerable only with library Y")
   aren't evaluated — a probe reports one product per target, so each

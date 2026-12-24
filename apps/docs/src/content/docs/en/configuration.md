@@ -20,6 +20,7 @@ defaults:                            # optional
   concurrency: 5
   retries: 2
   backoff: 500ms
+  owner: platform
 cve:                                 # optional, see "CVE correlation"
   bdu:
     path: vulxml.zip
@@ -58,6 +59,7 @@ Applies to every target unless overridden per-target.
 | `concurrency` | int | How many targets are probed at once |
 | `retries` | int | Retry count — only `ErrUnreachable` is retried; a rejected credential doesn't improve on a second attempt |
 | `backoff` | duration | Delay between retries |
+| `owner` | string | The team responsible for every target that names no `owner` itself |
 
 Durations use Go's duration syntax: `500ms`, `10s`, `2m`, `1h30m`.
 
@@ -89,6 +91,7 @@ targets:
     product: jira                # required - see Supported products
     address: https://jira.example.com   # required
     credentials: jira-token      # optional, name of an entry in credentials:
+    owner: dev-tools             # optional, the team responsible for it
     timeout: 15s                 # optional, overrides defaults.timeout
     path: /rest/api/2/serverInfo # optional, product-specific - most probes have a sane default
     method: GET                  # optional
@@ -108,6 +111,9 @@ itself. A bare host with no `https://`/`http://` prefix is resolved
 automatically (see [Concepts](/en/concepts/#https-first-credentials-never-sent-in-the-clear-by-default)),
 or run `enodia config resolve` to see what scheme each target would use
 without sending any credentials.
+
+`owner` (since 2.3) is free text that enodia only passes through: a label in
+the [metrics](/en/monitoring/), to route alerts by, and a field in JSON.
 
 `options` is a per-product free-form map — most probes ignore it
 entirely. [`p4d`/`p4p`](/en/configuration/products/p4d/) are the first

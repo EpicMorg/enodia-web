@@ -397,6 +397,8 @@ intră în vigoare fără repornirea serverului.
   exact acea versiune. `-` înseamnă nicio constatare — niciun CVE nu
   afectează acea versiune, nu există bloc `cve:` sau enodia nu potrivește
   produsul (vedeți mai jos); coloana în sine este întotdeauna prezentă.
+  `(N not covered)` după număr indică
+  [pachetele terțe](#pachete-terțe) care nu au fost verificate.
   `lifecycle` și `fleet` nu au această coloană.
 - **`export --format html`** — aceeași coloană, cu un link informativ
   care deschide o listă pentru fiecare țintă: câte o linie pentru fiecare
@@ -420,7 +422,9 @@ intră în vigoare fără repornirea serverului.
   câte o dată pentru fiecare CPE NVD potrivit. Constatările la nivel de
   pachet (sursa `debian`, `oval` sau `alpine`) conțin și versiunea
   instalată și cea corectată — vedeți [Raportare](/ro/reporting/#--format-json).
-- **`export --format prometheus`** — fără date CVE.
+- **`export --format prometheus`** și `/metrics` din `serve` — începând cu
+  2.3, câte CVE-uri sunt deschise pe fiecare țintă, după severitate, și de
+  când. Consultați [Metrici și alerte](/ro/monitoring/).
 
 **CVE-urile nu afectează severitatea sau codul de ieșire.** `SEVERITY`
 este calculată în continuare doar din axele patch/ciclu de viață/ramură,
@@ -515,6 +519,44 @@ aceeași gazdă, alături de ținta sa API
 Debian este potrivit doar cu un kernel Debian care rulează, astfel încât
 kernelul propriu al Proxmox nu este confundat cu unul.
 
+### Pachete terțe
+
+Începând cu 2.3, pachetele pe care nu le-a construit distribuția (EPEL,
+Remi, nginx.org, orice alt depozit) sunt excluse de la potrivire: datele de
+securitate ale distribuției nu le descriu. În schimb, sunt numărate alături
+de CVE-uri:
+
+```console
+$ enodia check
+ID           PRODUCT  PATCH   LIFECYCLE  BRANCH  SEVERITY  REASON  CVES
+web01        debian   behind  active     latest  warn      -       74 (1 not covered)
+```
+
+Raportul HTML le enumeră împreună cu originea lor, iar JSON le conține ca
+[`uncoveredPackages`](/ro/reporting/#--format-json). Pentru ca acel software
+să fie verificat, adăugați o țintă pentru serviciul însuși (vedeți
+[mai jos](#ținte-de-serviciu-și-ținte-de-gazdă)).
+
+Funcționează pentru `debian`, `ubuntu`, `linuxmint`, `rhel`, `rocky-linux`,
+`almalinux` și `oracle-linux`. Originea este citită de pe gazdă, fără root:
+`apt-cache policy` pentru dpkg, tag-ul `VENDOR` pentru rpm. Un pachet a
+cărui origine nu poate fi stabilită de pe gazdă (de exemplu, un `.deb`
+instalat manual) este potrivit în continuare după nume, la fel ca fiecare
+pachet de pe `astra-linux`, `redos` și `alpine-linux`. Un mirror intern este
+considerat parte a distribuției, indiferent cum se numește, cu condiția să
+ofere `libc6`.
+
+### Corecții care necesită Ubuntu Pro
+
+Datele Canonical enumeră corecțiile publicate doar pentru abonații Ubuntu
+Pro alături de cele obișnuite. Începând cu 2.3, o constatare cu o astfel de
+corecție indică „needs Ubuntu Pro” (necesită Ubuntu Pro) și numește cea mai
+nouă versiune disponibilă fără acesta, dacă există una. Gazda este într-adevăr
+vulnerabilă, așa că constatarea rămâne.
+
+enodia nu verifică dacă o gazdă este atașată la Ubuntu Pro, așa că și cele
+atașate primesc această mențiune.
+
 ### Potrivire în funcție de ediție
 
 GitLab, HashiCorp Vault, Nextcloud și MongoDB publică liste de CVE-uri
@@ -568,6 +610,54 @@ Sonda [`ssh`](/ro/configuration/products/ssh/) acoperă orice
 implementare SSH, așa că potrivirea se face după banner: `OpenSSH_…`
 caută OpenSSH, `dropbear_…` caută Dropbear, iar orice alt stack SSH nu
 primește nicio căutare, în loc să împrumute CVE-urile OpenSSH.
+
+## Ținte de serviciu și ținte de gazdă
+
+CVE-urile sunt potrivite în două moduri separate, în funcție de țintă:
+
+| | Țintă de serviciu (`nginx`, `ssh`, `postgresql`, …) | Țintă de gazdă (`debian`, `ubuntu`, `rocky-linux`, …) |
+|---|---|---|
+| Versiunea folosită | ce raportează serviciul care rulează | pachetele instalate, prin SSH |
+| Comparată cu | BDU, NVD, datele proprii ale producătorului | datele de securitate proprii distribuției |
+| Backporturile distribuției | nu se văd: un pachet corectat poate fi totuși semnalat | se văd |
+| CVE-urile pe care distribuția nu le-a corectat încă | afișate | omise |
+| Pachete terțe, containere, instalări manuale | verificate, dacă produsul este potrivit | neverificate |
+
+**Backporturile cauzează majoritatea neconcordanțelor.** Distribuțiile
+corectează un CVE fără să schimbe versiunea din amonte. Ubuntu 24.04 livrează
+OpenSSH 9.6p1 și a corectat CVE-2024-6387 în pachetul `1:9.6p1-3ubuntu13.3`;
+serviciul raportează în continuare 9.6p1, iar NVD consideră vulnerabil tot ce
+este de la 8.6 până la 9.8. Prin urmare, o țintă `ssh` pe o gazdă complet
+actualizată afișează acel CVE, iar o țintă `ubuntu` pe aceeași gazdă nu.
+enodia nu anulează un rezultat pe baza celuilalt: ascunderea unui CVE real
+este mai gravă decât afișarea unuia care trebuie verificat suplimentar.
+
+**Ce țintă să adăugați:**
+
+- **Software din pachetele proprii ale distribuției** — ținta de gazdă. În
+  ea trebuie să aveți încredere pentru CVE-uri. O țintă de serviciu rămâne
+  utilă pentru ciclul de viață și versiune.
+- **Software din depozitul producătorului** (nginx.org, PGDG, Remi), **un
+  container, o arhivă sau un appliance** — o țintă de serviciu.
+- **Un server cu ambele** — ambele ținte, cu ID-uri diferite:
+
+```yaml
+targets:
+  - id: web01             # sistemul și tot ce este instalat din Debian
+    product: debian
+    address: web01.example.com
+    credentials: web01-ssh
+
+  - id: web01-nginx       # nginx instalat de la nginx.org
+    product: nginx
+    address: https://web01.example.com
+```
+
+Când cele două nu concordă în privința unui pachet al distribuției, căutați
+CVE-ul în trackerul distribuției. „Fixed” la versiunea instalată sau la una
+mai veche înseamnă că constatarea serviciului se explică printr-un backport.
+„Vulnerable” înseamnă că nu există încă o corecție, lucru pe care ținta de
+gazdă nu îl raportează.
 
 ## Datele proprii ale producătorilor
 
@@ -692,8 +782,8 @@ semnalate; avizele exclusiv pentru nginx/Windows sunt omise.
   constatări la nivel de pachet. Alpine edge nu are o ramură numerotată
   și nici nu primește. OVAL nu este evaluat ca de un interpretor complet:
   cheile de semnare ale pachetelor nu sunt verificate, așa că un pachet
-  terț cu numele unui pachet al distribuției este comparat ca și cum ar
-  fi al distribuției. Pachetele de kernel ale Astra Linux sunt comparate
+  terț a cărui [origine nu este cunoscută](#pachete-terțe) este
+  comparat ca și cum ar fi al distribuției. Pachetele de kernel ale Astra Linux sunt comparate
   așa cum sunt instalate, nu așa cum rulează.
 - **Condițiile NVD cu mai multe produse** („vulnerabil doar cu biblioteca
   Y”) nu sunt evaluate — o sondă raportează un singur produs pentru

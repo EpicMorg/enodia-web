@@ -35,7 +35,7 @@ Debian 的 `/etc/os-release` `VERSION_ID` 从不包含小版本号——已实�
 
 ## CVE 关联
 
-**按已安装的软件包**与 Debian Security Tracker（`cve.debian.path`）进行匹配，而不是按发行版版本。探针在读取版本本身的同一次 SSH 往返中读取已安装的*源码*包（`dpkg-query` 的 `source:Package`/`source:Version`——即跟踪器自己的键）以及正在运行的内核的 Debian 版本（来自 `uname -v`）。只报告 Debian 已在比已安装版本更新的版本中修复的 CVE，每个源码包一项发现，链接到其跟踪器页面。跟踪器只覆盖 Debian 安全团队仍在支持的版本（bookworm、trixie、testing、sid）；更旧的主机不会有任何软件包级发现。Proxmox VE 主机也由这样的 `debian` 目标覆盖——参见 [CVE 关联](/zh-cn/cve/#linux-发行版的软件包级-cve)。
+**按已安装的软件包**与 Debian Security Tracker（`cve.debian.path`）进行匹配，而不是按发行版版本。探针在读取版本本身的同一次 SSH 往返中读取已安装的*源码*包（`dpkg-query` 的 `source:Package`/`source:Version`——即跟踪器自己的键）以及正在运行的内核的 Debian 版本（来自 `uname -v`）。只报告 Debian 已在比已安装版本更新的版本中修复的 CVE，每个源码包一项发现，链接到其跟踪器页面。跟踪器只覆盖 Debian 安全团队仍在支持的版本（bookworm、trixie、testing、sid）；更旧的主机不会有任何软件包级发现。来自[第三方仓库](/zh-cn/cve/#第三方软件包)的软件包则会被报告为未覆盖。Proxmox VE 主机也由这样的 `debian` 目标覆盖——参见 [CVE 关联](/zh-cn/cve/#linux-发行版的软件包级-cve)。
 
 ## 生命周期解析器
 

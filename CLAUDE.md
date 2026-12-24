@@ -1159,6 +1159,19 @@ runners were busy (the org's runners pick up `ubuntu-latest` jobs) — not
 a GitHub problem. A long "queued" deploy just means waiting; don't
 cancel/re-dispatch or deploy around CI for it.
 
+**Synced with enodia 2.3.0+0, 2026-12-24** — D74–D79, no new probes
+(still 123). New page `monitoring.md` ("Metrics and alerts", sidebar after
+Reporting): all metrics, `--state`, the Zabbix/Alertmanager alerts from
+upstream's `contrib/`. `cve.md` gained "Third-party packages", "Fixes that
+need Ubuntu Pro" and "Service targets and host targets" (linked from
+`ssh.md`); `reporting.md` the new JSON fields and `history`'s `CHANGE`
+column; `configuration.md` `owner`. Console examples are real 2.3.0
+output on hand-written inventories. Found live: nginx.org's advisories
+page no longer carries severities, so without `cve.nvd` those CVEs are
+`severity="unknown"` in the metrics (Debian's mostly too) — documented.
+No 2.3.0 Docker image, winget or Chocolatey package that day; the
+getting-started tag example stays `2.2.1` until "[emg] docker repo" pings.
+
 ### `apps/landing` — done, 2026-09-07
 
 - **Hand-scaffolded, not `create-astro`** — a plain Astro app is small

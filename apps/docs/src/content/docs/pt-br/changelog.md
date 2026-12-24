@@ -12,6 +12,62 @@ seguem o formato `MAJOR.MINOR.PATCH+BUILD`, sem prefixo `v`; `+BUILD` são
 metadados de build do semver, usados apenas para uma recompilação sem
 mudança funcional, e não para evitar um incremento de versão real.
 
+## 2.3.0+0 — 2026-12-24
+
+As CVEs chegam ao seu monitoramento: o [`/metrics`](/pt-br/monitoring/) as
+conta por severidade e responsável e informa desde quando estão abertas, com
+alertas prontos para o Zabbix e o Alertmanager. Os pacotes de repositórios de
+terceiros são informados como não cobertos, em vez de serem correlacionados
+com os dados da distribuição, e as correções que exigem o Ubuntu Pro são
+sinalizadas. As configurações existentes continuam funcionando; não há sondas
+novas.
+
+### Adicionado
+
+- [Métricas do Prometheus para CVEs](/pt-br/monitoring/#as-métricas):
+  `enodia_cves` conta as abertas em cada alvo por escopo, severidade e
+  disponibilidade de correção, e `enodia_cve_oldest_seen_timestamp_seconds`
+  informa desde quando. Também são novas `enodia_probe_success` e
+  `enodia_last_success_timestamp_seconds`.
+- [`--state`](/pt-br/monitoring/#o-arquivo-de-estado) para `serve` e
+  `export --format prometheus`: um arquivo que guarda essas datas entre as
+  execuções, além das últimas CVEs conhecidas de um alvo que não responde.
+- [`owner`](/pt-br/configuration/#targets) em um alvo ou em `defaults`: a
+  equipe responsável, como label nas métricas e campo no JSON.
+- [Alertas prontos](/pt-br/monitoring/#alertas) sobre as métricas: um template
+  do Zabbix (6.0, e de 7.0 a 8.0) e regras do Prometheus para o Alertmanager.
+- Os [pacotes de terceiros](/pt-br/cve/#pacotes-de-terceiros) de um host
+  (EPEL, Remi, nginx.org, qualquer outro repositório) são informados como
+  "not covered" ao lado da contagem de CVEs, listados com a sua origem no
+  relatório HTML e como `uncoveredPackages` no JSON. Funciona para Debian,
+  Ubuntu, Linux Mint e a família RHEL.
+- Os achados do Ubuntu informam quando a correção é
+  [publicada apenas para o Ubuntu Pro](/pt-br/cve/#correções-que-exigem-o-ubuntu-pro)
+  e qual versão está disponível sem ele, se houver: no relatório HTML, e no
+  JSON como `Subscription` e `FreeFixedVersion`.
+- O [`enodia history`](/pt-br/reporting/#histórico-ao-longo-de-vários-inventários) tem
+  uma coluna `CHANGE`: `upgrade`, `rollback from <version>` ou
+  `changed from <version>` quando não dá para determinar a ordem. Ele também
+  indica os pacotes que voltaram a uma versão mais antiga em um host. No JSON:
+  `change`, `previousVersion`, `packageRollbacks`.
+
+### Alterado
+
+- Os pacotes de terceiros não são mais comparados com os dados de segurança
+  da distribuição, que não os descrevem. Um pacote cuja origem o host não
+  consegue informar continua sendo correlacionado como antes.
+- `enodia_target_info` tem um novo label `owner`.
+- O cache dos dados processados do BDU e do NVD é reconstruído uma vez depois
+  da atualização, o que deixa a primeira execução mais lenta.
+- `golang.org/x/crypto` atualizado para 0.60.0.
+
+### Corrigido
+
+- O `enodia history` avalia o
+  [SonarQube Community Build](/pt-br/configuration/products/sonarqube/) pelo
+  calendário de suporte dele, como o `check` já fazia, e não pelo do SonarQube
+  Server.
+
 ## 2.2.1+0 — 2026-10-27
 
 Uma versão de manutenção: as sondas param de tropeçar nas suas próprias

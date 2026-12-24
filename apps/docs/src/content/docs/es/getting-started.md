@@ -205,5 +205,7 @@ inventario de servicios.
   detrás de todo esto.
 - [Referencia de la CLI](/es/cli-reference/), para todos los comandos y
   opciones.
+- [Métricas y alertas](/es/monitoring/), para conectar enodia con Zabbix o
+  Prometheus.
 - [Vistas](/es/views/), para `lifecycle`, `drift` y `fleet`, no solo la
   tabla predeterminada.

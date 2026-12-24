@@ -1,6 +1,6 @@
 ---
 title: Отчёты
-description: export --format json/prometheus/html, и что settings.yaml меняет в HTML-отчёте.
+description: export --format json/prometheus/html, история и что settings.yaml меняет в HTML-отчёте.
 ---
 
 `enodia export` пишет отчёт в одном из трёх форматов. Все три принимают
@@ -61,17 +61,33 @@ enodia export --format html -o report.html
 `MatchedName` — имя пакета, и ещё четыре поля: `InstalledVersion`,
 `FixedVersion` (версия, которая закрывает все CVE из `CVEIDs`),
 `AdvisoryURL` и `Advisories` (все бюллетени, которых не хватает пакету).
+Если исправление опубликовано только для
+[Ubuntu Pro](/ru/cve/#исправления-для-которых-нужен-ubuntu-pro), об этом говорит
+`Subscription`, а `FreeFixedVersion` — самая новая версия, доступная без него.
 Сам инвентарь для таких хостов тоже растёт: каждое наблюдение несёт
 карту `packages` (пакет → установленная версия), а на хостах семейства
-RHEL ещё и `modules` (потоки AppStream) — десятки КБ на хост.
+RHEL ещё и `modules` (потоки AppStream) — десятки КБ на хост. В `origins`
+указано, кто собрал те пакеты, которые не принадлежат самому дистрибутиву.
+
+Эти [сторонние пакеты](/ru/cve/#сторонние-пакеты) перечислены в
+`uncoveredPackages` у оценки, поскольку `cves` о них ничего не говорит:
+
+```json
+"uncoveredPackages": [
+  { "package": "nginx", "version": "1.30.1-1~trixie", "origin": "nginx" }
+]
+```
+
+[`owner`](/ru/configuration/#targets) таргета есть и в его наблюдении, и в
+его оценке.
 
 ## `--format prometheus`
 
-Prometheus textfile, рассчитанный на
-[textfile-коллектор `node_exporter`](https://github.com/prometheus/node_exporter)
-— пишите его туда, куда `node_exporter` настроен сканировать, по
-расписанию, как любую другую textfile-метрику. Находки CVE в метрики
-не выгружаются.
+Те же метрики, что `enodia serve` отдаёт на `/metrics`, но файлом: статус
+по каждой оси, даты окончания поддержки, ответил ли таргет и, начиная с
+2.3, его открытые CVE по severity. `--state` хранит дату, когда каждый CVE
+был замечен впервые. Метрики, файл состояния и готовые алерты для Zabbix и
+Alertmanager описаны на странице [Метрики и алерты](/ru/monitoring/).
 
 ## `--format html`
 
@@ -124,7 +140,9 @@ cve.org и, для находок из БДУ, на страницу bdu.fstec.r
 цветными бейджами (`CRITICAL · CVSS 3.1 9.8`). Описание — русский текст
 из БДУ, если CVE есть в БДУ, иначе английский из NVD. Находки по пакетам —
 одна строка на пакет (`linux 6.12.107-1 → 6.12.111-1`), со ссылкой на
-бюллетень с исправлением и свёрнутым под ней списком CVE пакета. Всё сделано на
+бюллетень с исправлением и свёрнутым под ней списком CVE пакета; если для
+исправления нужен Ubuntu Pro, это отмечено. После них перечислены сторонние
+пакеты, которые не проверялись. Всё сделано на
 чистом CSS (модальное окно через `:target`), поэтому одинаково работает
 и в режиме `inline`, совсем без скриптов.
 
@@ -177,5 +195,28 @@ CDN-режиме указывает авторство обеих со ссыл�
 что нужно `enodia history` — директорию датированных инвентарей.
 `history --dir <эта директория>` читает каждый `*.jsonl`-файл в ней и
 оценивает каждый на момент его собственного сбора, выстраивая одну
-временную шкалу на каждый ID таргета. См.
-[Справочник CLI](/ru/cli-reference/#enodia-history).
+временную шкалу на каждый ID таргета. Начиная с 2.3, колонка `CHANGE`
+показывает, что произошло между снимками:
+
+```console
+$ enodia history --dir inventories
+ID           DATE        VERSION  PATCH    LIFECYCLE  BRANCH   SEVERITY  CHANGE
+web01        2026-12-23  13.6     behind   active     latest   warn      -
+web01        2026-12-24  13.6     behind   active     latest   warn      packages rolled back: openssl 3.5.1-1 -> 3.5.0-1
+web01-nginx  2026-12-21  1.30.1   behind   active     newer    warn      -
+web01-nginx  2026-12-22  1.30.5   behind   active     newer    warn      upgrade
+web01-nginx  2026-12-23  -        unknown  unknown    unknown  warn      -
+web01-nginx  2026-12-24  1.30.1   behind   active     newer    warn      rollback from 1.30.5
+```
+
+- Каждая версия сравнивается с последней известной; снимки, в которых проба
+  завершилась ошибкой, пропускаются.
+- `changed from <version>` означает, что enodia не может определить, какая
+  из двух версий новее: это git-коммиты или `13.6`, прочитанная как `13`.
+- Для хостов называются пакеты, вернувшиеся к более старой версии: до трёх
+  в таблице и все — в `--format json` (`packageRollbacks`, рядом с `change`
+  и `previousVersion`). Обновлённые пакеты не перечисляются.
+- Откат, отменённый между двумя снимками, следов не оставляет, и ничто из
+  этого не влияет на `SEVERITY`.
+
+См. [Справочник CLI](/ru/cli-reference/#enodia-history).

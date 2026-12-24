@@ -49,7 +49,7 @@ Verified live against `debian:bookworm-slim`: `ID=debian`,
 
 ## CVE correlation
 
-Matched **per installed package** against the Debian Security Tracker (`cve.debian.path`), not by release. The probe reads the installed *source* packages (`dpkg-query`'s `source:Package`/`source:Version` — the tracker's own key) and the running kernel's Debian version (from `uname -v`) in the same SSH round trip as the version itself. Only CVEs Debian has already fixed in a version newer than the installed one are reported, one finding per source package, linked to its tracker page. The tracker only covers releases Debian's security team still supports (bookworm, trixie, testing, sid); older hosts get no package findings. A Proxmox VE host is covered by a `debian` target like this one — see [CVE correlation](/en/cve/#package-level-cves-for-linux-distributions).
+Matched **per installed package** against the Debian Security Tracker (`cve.debian.path`), not by release. The probe reads the installed *source* packages (`dpkg-query`'s `source:Package`/`source:Version` — the tracker's own key) and the running kernel's Debian version (from `uname -v`) in the same SSH round trip as the version itself. Only CVEs Debian has already fixed in a version newer than the installed one are reported, one finding per source package, linked to its tracker page. The tracker only covers releases Debian's security team still supports (bookworm, trixie, testing, sid); older hosts get no package findings. Packages from [third-party repositories](/en/cve/#third-party-packages) are reported as not covered instead. A Proxmox VE host is covered by a `debian` target like this one — see [CVE correlation](/en/cve/#package-level-cves-for-linux-distributions).
 
 ## Lifecycle resolver
 

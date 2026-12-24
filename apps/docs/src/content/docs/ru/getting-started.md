@@ -196,5 +196,7 @@ credentials:
 
 - [Концепции](/ru/concepts/) — решения, которые стоят за всем этим.
 - [Справочник CLI](/ru/cli-reference/) — все команды и флаги.
+- [Метрики и алерты](/ru/monitoring/) — как подключить enodia к Zabbix или
+  Prometheus.
 - [Представления](/ru/views/) — не только дефолтная таблица, но и
   `lifecycle`, `drift`, `fleet`.

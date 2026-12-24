@@ -91,6 +91,11 @@ ym(112978858, 'init', {ssr:true, webvisor:true, trackHash:true, clickmap:true, e
 					slug: 'reporting',
 				},
 				{
+					label: 'Metrics and alerts',
+					translations: { ru: 'Метрики и алерты', es: 'Métricas y alertas', 'pt-BR': 'Métricas e alertas', ro: 'Metrici și alerte', pl: 'Metryki i alerty', 'zh-CN': '指标与告警', uk: 'Метрики та сповіщення' },
+					slug: 'monitoring',
+				},
+				{
 					label: 'CVE correlation',
 					translations: { ru: 'Сопоставление с CVE', es: 'Correlación de CVE', 'pt-BR': 'Correlação de CVEs', ro: 'Corelare CVE', pl: 'Korelacja CVE', 'zh-CN': 'CVE 关联', uk: 'Зіставлення з CVE' },
 					slug: 'cve',

@@ -17,7 +17,7 @@ jira-main    jira     behind  active     newer_lts  warn      -       12
 gitlab-main  gitlab   behind  eol        newer      fail      -       -
 ```
 
-最后一列 `CVES` 是影响该确切版本的不同 CVE 的数量——没有时显示 `-`，包括未配置[`cve:` 块](/zh-cn/cve/)或产品未能匹配的情况。`drift` 也带有同样的列；`lifecycle` 和 `fleet`
+最后一列 `CVES` 是影响该确切版本的不同 CVE 的数量——没有时显示 `-`，包括未配置[`cve:` 块](/zh-cn/cve/)或产品未能匹配的情况。`74 (1 not covered)` 表示另有一个软件包来自[第三方仓库](/zh-cn/cve/#第三方软件包)，未经检查。`drift` 也带有同样的列；`lifecycle` 和 `fleet`
 则没有。CVE 永远不会改变 `SEVERITY` 或退出码。
 
 ## `lifecycle`

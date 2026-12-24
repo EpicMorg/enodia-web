@@ -42,7 +42,7 @@ versiunii.
 
 ## Corelare CVE
 
-Se corelează cu NVD și BDU FSTEC atunci când este configurat un [bloc `cve:`](/ro/cve/). Corelarea se face după banner: `OpenSSH_…` ca OpenSSH, `dropbear_…` ca Dropbear; orice altă implementare SSH nu este căutată deloc, în loc să primească CVE-urile OpenSSH.
+Se corelează cu NVD și BDU FSTEC atunci când este configurat un [bloc `cve:`](/ro/cve/). Corelarea se face după banner: `OpenSSH_…` ca OpenSSH, `dropbear_…` ca Dropbear; orice altă implementare SSH nu este căutată deloc, în loc să primească CVE-urile OpenSSH. Bannerul nu arată corecțiile portate de distribuție prin backport, așa că o gazdă complet actualizată poate fi totuși semnalată; consultați [Ținte de serviciu și ținte de gazdă](/ro/cve/#ținte-de-serviciu-și-ținte-de-gazdă).
 
 ## Rezolvatorul ciclului de viață
 
