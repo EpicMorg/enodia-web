@@ -12,6 +12,17 @@ affects how you'd actually configure something. Tags follow
 metadata, used only for a rebuild with no functional change, not to
 sidestep a real version bump.
 
+## 2.3.1+0 — 2026-12-24
+
+Keycloak targets keep working without anyone renewing a token by hand.
+
+### Added
+
+- [`keycloak`](/en/configuration/products/keycloak/#client-credentials):
+  `kind: client-credentials` takes a client id and secret and gets a fresh
+  access token on every run, so the version no longer disappears when a token
+  kept in the config expires. Checked on Keycloak 20 to 26.8.
+
 ## 2.3.0+0 — 2026-12-24
 
 CVEs reach your monitoring: [`/metrics`](/en/monitoring/) counts them by

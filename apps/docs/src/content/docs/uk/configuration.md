@@ -182,6 +182,12 @@ credentials:
     username: enodia-ro
     private_key_file: /etc/enodia/ssh/id_ed25519
     passphrase: "${SSH_KEY_PASSPHRASE}"   # необовʼязково, лише якщо ключ зашифровано
+
+  keycloak-client:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring            # необовʼязково, за замовчуванням master
 ```
 
 | `kind` | Використовувані поля | Що надсилає |
@@ -192,6 +198,7 @@ credentials:
 | `basic` | `username`, `password` | HTTP Basic auth |
 | `password` | `password` (плюс `username` для протоколів, які його використовують, — Redis ACL, PostgreSQL) | нативна автентифікація протоколу (Redis `AUTH`, власний пароль SQL-зʼєднання, ...) |
 | `ssh-key` | `username`, `private_key_file`, `passphrase` (необовʼязково) | автентифікація SSH за відкритим ключем для проб ідентифікації ОС через SSH (див. [Підтримувані продукти](/uk/products/)) |
+| `client-credentials` | `client_id`, `client_secret`, `realm` (необовʼязково) | обмінюються на новий токен доступу під час кожного запуску; лише [Keycloak](/uk/configuration/products/keycloak/#облікові-дані-клієнта) |
 
 `username` з `kind: password` без `private_key_file` теж працює для
 SSH-цілей — SSH-проби приймають або пароль, або приватний ключ, як і
@@ -199,8 +206,8 @@ SSH-цілей — SSH-проби приймають або пароль, або
 `username` плюс `private_key_file` у `kind: ssh-key`).
 
 **`kind` облікових даних має відповідати тому, що читає їхній продукт**
-— HTTP-продукти читають `basic`, `bearer` або `token-header`; SSH-проби
-читають `ssh-key` або `password`; Redis, PostgreSQL та інші проби з
+— HTTP-продукти читають `basic`, `bearer` або `token-header` (Keycloak:
+`client-credentials` або `bearer`); SSH-проби читають `ssh-key` або `password`; Redis, PostgreSQL та інші проби з
 власними мережевими протоколами читають `password`. Тому імʼя
 користувача й пароль для вебінтерфейсу чи REST API (RouterOS, Harbor,
 Jenkins, BMC) — це `kind: basic`, а не `kind: password`. На сторінці

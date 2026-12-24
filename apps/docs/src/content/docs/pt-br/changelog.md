@@ -12,6 +12,19 @@ seguem o formato `MAJOR.MINOR.PATCH+BUILD`, sem prefixo `v`; `+BUILD` são
 metadados de build do semver, usados apenas para uma recompilação sem
 mudança funcional, e não para evitar um incremento de versão real.
 
+## 2.3.1+0 — 2026-12-24
+
+Os alvos do Keycloak continuam funcionando sem que ninguém precise renovar um
+token manualmente.
+
+### Adicionado
+
+- [`keycloak`](/pt-br/configuration/products/keycloak/#client-credentials):
+  `kind: client-credentials` recebe um client id e um secret e obtém um access
+  token novo a cada execução, de modo que a versão não desaparece mais quando
+  expira um token guardado na configuração. Verificado no Keycloak de 20 a
+  26.8.
+
 ## 2.3.0+0 — 2026-12-24
 
 As CVEs chegam ao seu monitoramento: o [`/metrics`](/pt-br/monitoring/) as

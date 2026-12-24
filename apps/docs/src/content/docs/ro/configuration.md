@@ -188,6 +188,12 @@ credentials:
     username: enodia-ro
     private_key_file: /etc/enodia/ssh/id_ed25519
     passphrase: "${SSH_KEY_PASSPHRASE}"   # opțional, doar dacă cheia este criptată
+
+  keycloak-client:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring            # opțional, implicit master
 ```
 
 | `kind` | Câmpuri folosite | Trimite |
@@ -198,6 +204,7 @@ credentials:
 | `basic` | `username`, `password` | autentificare HTTP Basic |
 | `password` | `password` (plus `username`, pentru protocoalele care îl folosesc — Redis ACL, PostgreSQL) | autentificare nativă a protocolului (Redis `AUTH`, parola unei conexiuni SQL, ...) |
 | `ssh-key` | `username`, `private_key_file`, `passphrase` (opțional) | autentificare SSH cu cheie publică, pentru sondele de identificare a sistemului de operare prin SSH (consultați [Produse acceptate](/ro/products/)) |
+| `client-credentials` | `client_id`, `client_secret`, `realm` (opțional) | schimbate pe un access token nou la fiecare rulare; doar pentru [Keycloak](/ro/configuration/products/keycloak/#client-credentials) |
 
 `username` cu `kind: password` și fără `private_key_file` funcționează
 și pentru țintele SSH — sondele SSH acceptă fie o parolă, fie o cheie
@@ -207,9 +214,9 @@ privată, la fel ca orice client SSH (`username` plus `password` cu
 
 **`kind`-ul unei credențiale trebuie să corespundă cu ceea ce citește
 produsul său** — produsele HTTP citesc `basic`, `bearer` sau
-`token-header`; sondele SSH citesc `ssh-key` sau `password`; Redis,
-PostgreSQL și celelalte sonde pe protocoale native citesc `password`. Un
-nume de utilizator/parolă pentru o interfață web sau un API REST
+`token-header` (Keycloak: `client-credentials` sau `bearer`); sondele SSH
+citesc `ssh-key` sau `password`; Redis, PostgreSQL și celelalte
+sonde pe protocoale native citesc `password`. Un nume de utilizator/parolă pentru o interfață web sau un API REST
 (RouterOS, Harbor, Jenkins, un BMC) este, așadar, `kind: basic`, nu
 `kind: password`. Pagina fiecărui produs indică ce tipuri acceptă. O
 nepotrivire este o eroare fatală în `enodia config validate` și în

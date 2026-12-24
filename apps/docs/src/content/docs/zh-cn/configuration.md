@@ -144,6 +144,12 @@ credentials:
     username: enodia-ro
     private_key_file: /etc/enodia/ssh/id_ed25519
     passphrase: "${SSH_KEY_PASSPHRASE}"   # 可选，仅在密钥已加密时需要
+
+  keycloak-client:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring            # 可选，默认为 master
 ```
 
 | `kind` | 使用的字段 | 发送内容 |
@@ -154,11 +160,12 @@ credentials:
 | `basic` | `username`、`password` | HTTP Basic 身份验证 |
 | `password` | `password`（对于使用用户名的协议——Redis ACL、PostgreSQL——还需要 `username`） | 协议原生的身份验证（Redis `AUTH`、SQL 连接自身的密码等） |
 | `ssh-key` | `username`、`private_key_file`、`passphrase`（可选） | SSH 公钥身份验证，用于基于 SSH 的操作系统识别探针（请参阅[支持的产品](/zh-cn/products/)） |
+| `client-credentials` | `client_id`、`client_secret`、`realm`（可选） | 每次运行时换取新的访问令牌；仅用于 [Keycloak](/zh-cn/configuration/products/keycloak/#客户端凭据) |
 
 对于 SSH 目标，使用 `kind: password` 且不带 `private_key_file` 时配合 `username` 同样可行——
 SSH 探针接受密码或私钥，与任何 SSH 客户端一样（`kind: password` 下使用 `username` 加 `password`，或 `kind: ssh-key` 下使用 `username` 加 `private_key_file`）。
 
-**凭据的 `kind` 必须与其产品读取的类型一致**——HTTP 产品读取 `basic`、`bearer` 或 `token-header`；SSH 探针读取 `ssh-key` 或 `password`；Redis、PostgreSQL 和其他线路协议探针读取 `password`。因此，Web UI 或 REST API（RouterOS、Harbor、Jenkins、BMC）的用户名/密码应为 `kind: basic`，而不是 `kind: password`。每个产品自己的页面都会说明它接受哪些类型。类型不匹配在 `enodia config validate` 和每次运行中都是硬错误，并会列出该产品实际接受的类型——早期版本会静默丢弃这类凭据，并在完全不带身份验证的情况下发送请求，随后以一个与真正原因毫不相干的身份验证错误失败。
+**凭据的 `kind` 必须与其产品读取的类型一致**——HTTP 产品读取 `basic`、`bearer` 或 `token-header`（Keycloak：`client-credentials` 或 `bearer`）；SSH 探针读取 `ssh-key` 或 `password`；Redis、PostgreSQL 和其他线路协议探针读取 `password`。因此，Web UI 或 REST API（RouterOS、Harbor、Jenkins、BMC）的用户名/密码应为 `kind: basic`，而不是 `kind: password`。每个产品自己的页面都会说明它接受哪些类型。类型不匹配在 `enodia config validate` 和每次运行中都是硬错误，并会列出该产品实际接受的类型——早期版本会静默丢弃这类凭据，并在完全不带身份验证的情况下发送请求，随后以一个与真正原因毫不相干的身份验证错误失败。
 
 ### SSH 主机密钥验证
 
