@@ -13,6 +13,30 @@ prefijo `v`; `+BUILD` son metadatos de compilación de semver, que se usan
 solo para una recompilación sin cambios funcionales, no para eludir un
 incremento de versión real.
 
+## 2.4.0+0 — 2026-12-24
+
+Su monitorización ve ahora las [versiones](/es/monitoring/#las-métricas), no solo
+las CVE, y un host de Zabbix puede mostrar únicamente sus propios destinos.
+
+### Añadido
+
+- `enodia_version_info` en `/metrics` y `export --format prometheus`: la versión
+  de cada destino, la más reciente de su rama y la propia rama. Con `--state`,
+  un destino que no responde conserva su última versión conocida.
+- [Alertas](/es/monitoring/#alertas) para un destino atrasado respecto a su rama,
+  en Zabbix y Prometheus. Las plantillas de Zabbix también muestran la versión
+  de cada destino, la más reciente y el estado de los parches.
+
+### Cambiado
+
+- **Plantillas de Zabbix: un host muestra solo los destinos indicados en la
+  nueva macro `{$ENODIA.TARGET.MATCHES}`.** Tras actualizar la plantilla,
+  establézcala en `.*` en un host que los mostraba todos. Consulte
+  [Zabbix](/es/monitoring/#zabbix).
+- Una versión fuera de soporte es ahora High en Zabbix (antes Average) y
+  critical en Prometheus (antes warning). En Zabbix, la alerta ya no se cierra
+  cuando el destino deja de responder.
+
 ## 2.3.2+0 — 2026-12-24
 
 La severidad de las CVE en las [métricas](/es/monitoring/) ya es correcta en

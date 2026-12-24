@@ -13,6 +13,30 @@ configura efectiv ceva. Tag-urile urmează formatul
 metadate de build semver, folosite doar pentru un rebuild fără
 modificări funcționale, nu pentru a evita o creștere reală a versiunii.
 
+## 2.4.0+0 — 2026-12-24
+
+Monitorizarea dumneavoastră vede acum și [versiunile](/ro/monitoring/#metricile),
+nu doar CVE-urile, iar o gazdă Zabbix poate afișa numai țintele care îi aparțin.
+
+### Adăugat
+
+- `enodia_version_info` în `/metrics` și `export --format prometheus`: versiunea
+  fiecărei ținte, cea mai nouă din ramura ei și ramura însăși. Cu `--state`, o
+  țintă care nu răspunde își păstrează ultima versiune cunoscută.
+- [Alerte](/ro/monitoring/#alerte) pentru o țintă rămasă în urma ramurii sale, în
+  Zabbix și Prometheus. Șabloanele Zabbix afișează și versiunea fiecărei ținte,
+  cea mai nouă versiune și starea patch-urilor.
+
+### Modificat
+
+- **Șabloanele Zabbix: o gazdă afișează doar țintele indicate în noua
+  macrocomandă `{$ENODIA.TARGET.MATCHES}`.** După actualizarea șablonului,
+  setați-o la `.*` pe o gazdă care le afișa pe toate. Vedeți
+  [Zabbix](/ro/monitoring/#zabbix).
+- O versiune fără suport este acum High în Zabbix (era Average) și critical în
+  Prometheus (era warning). În Zabbix, alerta nu se mai închide când ținta nu
+  mai răspunde.
+
 ## 2.3.2+0 — 2026-12-24
 
 Severitatea CVE-urilor din [metrici](/ro/monitoring/) este acum corectă pe

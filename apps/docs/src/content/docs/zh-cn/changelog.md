@@ -7,6 +7,20 @@ description: enodia 各版本的重要变更。
 ——本页是它的镜像，每次发布时与本站其余内容一同保持同步，并在某项变更会影响您实际配置方式的地方，附上指向本文档其他部分的链接。标签遵循 `MAJOR.MINOR.PATCH+BUILD` 格式，不带 `v` 前缀；
 `+BUILD` 是 semver 的构建元数据，仅用于没有功能变化的重新构建，而不是用来规避真正的版本号提升。
 
+## 2.4.0+0 — 2026-12-24
+
+您的监控系统现在不仅能看到 CVE，还能看到[版本](/zh-cn/monitoring/#指标)，而且 Zabbix 主机可以只显示属于它的目标。
+
+### 新增
+
+- `/metrics` 和 `export --format prometheus` 中新增 `enodia_version_info`：每个目标的版本、其所在分支的最新版本以及分支本身。使用 `--state` 时，无响应的目标会保留最后一次已知的版本。
+- 针对落后于所在分支的目标，Zabbix 和 Prometheus 中新增了[告警](/zh-cn/monitoring/#告警)。Zabbix 模板还会显示每个目标的版本、最新版本和补丁状态。
+
+### 变更
+
+- **Zabbix 模板：主机只显示新宏 `{$ENODIA.TARGET.MATCHES}` 所指定的目标。**更新模板后，请在原先显示所有目标的主机上将其设置为 `.*`。参见 [Zabbix](/zh-cn/monitoring/#zabbix)。
+- 已停止支持的版本现在在 Zabbix 中为 High（原为 Average），在 Prometheus 中为 critical（原为 warning）。在 Zabbix 中，目标停止响应时该告警不再关闭。
+
 ## 2.3.2+0 — 2026-12-24
 
 在 Ubuntu、Linux Mint 和 RHEL 系列上，[指标](/zh-cn/monitoring/)中的 CVE 严重级别现已正确。

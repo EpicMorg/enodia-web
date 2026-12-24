@@ -43,6 +43,7 @@ Każda metryka ma etykietę `id`, czyli `id` celu z `enodia.yaml`.
 | Metryka | Etykiety poza `id` | Wartość |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | zawsze 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | zawsze 1; `latest` to najnowsze wydanie gałęzi (`cycle`), na której jest cel; obie wartości są puste, jeśli nie są znane |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 dla bieżącego stanu |
 | `enodia_severity` | — | 0 none, 1 info, 2 warn, 3 fail; CVE na nią nie wpływają |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | — | kiedy kończy się wsparcie |
@@ -53,6 +54,7 @@ Każda metryka ma etykietę `id`, czyli `id` celu z `enodia.yaml`.
 
 Cztery ostatnie są nowe w wersji 2.3, podobnie jak etykieta `owner`.
 Metryki CVE wymagają [bloku `cve:`](/pl/cve/#konfiguracja).
+`enodia_version_info` jest nowa w wersji 2.4.
 
 - **`owner`** — zespół odpowiedzialny za cel, z pola
   [`owner`](/pl/configuration/#targets) w `enodia.yaml`. Według tej
@@ -98,6 +100,7 @@ jedno i drugie:
 - co było otwarte na celu, gdy ostatnio odpowiedział. Dopóki cel milczy,
   jego `enodia_cves` zachowują te wartości, a `enodia_probe_success`
   wynosi 0. Bez tego pliku znikają, co wygląda jak naprawa.
+  Od wersji 2.4 plik przechowuje też ostatnią znaną wersję celu.
 
 Daty są liczone od pierwszego uruchomienia z tym plikiem. CVE, które
 zniknęło i wróciło, otrzymuje nową datę.
@@ -122,7 +125,9 @@ Każdy z nich zawiera `owner` celu.
 | …otwarte od ponad 7 dni | Disaster | critical |
 | CVE pakietów o ważności high z dostępną poprawką | Warning | warning |
 | …otwarte od ponad 30 dni | High | critical |
-| wersja nie jest już wspierana | Average | warning |
+| wersja nie jest już wspierana | High | critical |
+| gałąź ma nowsze wydanie | Warning | warning |
+| wersja jest najnowsza w swojej gałęzi | Information | — |
 | cel nie odpowiada od 2 dni lub nie odpowiedział nigdy | Warning | warning |
 | nic nie odpowiada od 36 godzin lub od godziny nie ma metryk | Warning | warning |
 
@@ -130,6 +135,11 @@ Dwa alerty „otwarte od ponad” wymagają `--state`. Przeterminowane CVE
 zastępuje zwykły alert, zamiast dodawać drugi, a zatrzymane zbieranie
 danych to jeden alert, a nie po jednym na każdy cel. CVE z zakresu
 `service` nie wywołują alertów.
+
+Cel ma naraz tylko jeden z trzech alertów o wersji. Information nie oznacza
+problemu, a jedynie daje wiersz każdej znanej wersji; aby je ukryć, należy
+wyłączyć prototyp wyzwalacza. W Zabbiksie alerty o wersji pozostają otwarte
+także wtedy, gdy cel nie odpowiada.
 
 Jeśli dane są zbierane rzadziej niż raz dziennie, należy zwiększyć progi
 36 godzin i 2 dni, zachowując drugi z nich jako większy.
@@ -141,10 +151,22 @@ Jeśli dane są zbierane rzadziej niż raz dziennie, należy zwiększyć progi
    dla wersji 7.0 i nowszych, w tym 8.0, lub
    [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)
    dla 6.0.
-2. Podłączyć go do **jednego** hosta. Wszystkie cele są wykrywane właśnie
-   tam, więc nie należy podłączać szablonu do każdego serwera.
-3. Ustawić na tym hoście `{$ENODIA.URL}` na adres metryk (domyślnie
-   `http://localhost:8080/metrics`).
+2. Podłączyć go do hosta i ustawić tam `{$ENODIA.URL}` na adres metryk
+   (domyślnie `http://localhost:8080/metrics`).
+3. Na tym samym hoście ustawić `{$ENODIA.TARGET.MATCHES}`: wyrażenie regularne
+   dla id z `enodia.yaml`, które określa, jakie cele pokazuje host. Dla serwera i
+   wszystkiego, co na nim działa: `^(web01|web01-nginx|jira-main)$`. Dla
+   jednego hosta ze wszystkimi celami: `.*`. Dopóki makro nie jest ustawione, nic
+   nie jest pokazywane.
+
+Każdy podłączony host odczytuje całą stronę metryk, więc przy dużej liczbie celów
+lepiej użyć jednego hosta z `.*`.
+
+:::caution[Aktualizacja szablonu z wersji 2.3]
+Na hoście, który pokazywał wszystkie cele, należy ustawić
+`{$ENODIA.TARGET.MATCHES}` na `.*`. W przeciwnym razie przestanie pokazywać i
+cele, i ich alerty.
+:::
 
 Progi również są makrami:
 

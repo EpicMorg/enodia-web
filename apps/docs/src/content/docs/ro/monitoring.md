@@ -44,6 +44,7 @@ Fiecare metrică are o etichetă `id`, adică `id`-ul țintei din `enodia.yaml`.
 | Metrică | Etichete pe lângă `id` | Valoare |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | întotdeauna 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | întotdeauna 1; `latest` este cea mai nouă versiune a ramurii (`cycle`) pe care se află ținta; ambele sunt goale dacă nu sunt cunoscute |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 pentru starea curentă |
 | `enodia_severity` | — | 0 none, 1 info, 2 warn, 3 fail; CVE-urile nu o afectează |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | — | când se încheie suportul |
@@ -54,6 +55,7 @@ Fiecare metrică are o etichetă `id`, adică `id`-ul țintei din `enodia.yaml`.
 
 Ultimele patru sunt noi în 2.3, la fel ca eticheta `owner`. Cele pentru CVE-uri
 necesită un [bloc `cve:`](/ro/cve/#configurare).
+`enodia_version_info` este nouă în 2.4.
 
 - **`owner`** — echipa responsabilă pentru țintă, din
   [`owner`](/ro/configuration/#targets) în `enodia.yaml`. Direcționați
@@ -101,6 +103,7 @@ deschis pe o țintă care a încetat să răspundă. `--state <file>`, pentru
   răspunde, metricile ei `enodia_cves` păstrează acele valori, iar
   `enodia_probe_success` este 0. Fără fișier, ele dispar, ceea ce arată ca o
   corecție.
+  Din 2.4, fișierul păstrează și ultima versiune cunoscută a țintei.
 
 Datele calendaristice încep de la prima rulare cu acest fișier. Un CVE care
 dispare și revine primește o dată nouă.
@@ -124,7 +127,9 @@ alertă conține `owner`-ul țintei.
 | …deschise de peste 7 zile | Disaster | critical |
 | CVE-uri high ale pachetelor, cu o corecție disponibilă | Warning | warning |
 | …deschise de peste 30 de zile | High | critical |
-| versiunea nu mai are suport | Average | warning |
+| versiunea nu mai are suport | High | critical |
+| ramura are o versiune mai nouă | Warning | warning |
+| versiunea este cea mai nouă din ramura sa | Information | — |
 | o țintă nu a răspuns de 2 zile sau nu a răspuns niciodată | Warning | warning |
 | nimic nu a răspuns de 36 de ore sau nu există metrici de o oră | Warning | warning |
 
@@ -132,6 +137,11 @@ Cele două alerte „deschise de peste” necesită `--state`. Un CVE cu termenu
 depășit înlocuiește alerta simplă în loc să adauge o a doua, iar o colectare
 care s-a oprit înseamnă o singură alertă, nu câte una pentru fiecare țintă.
 CVE-urile cu `service` nu declanșează alerte.
+
+O țintă are o singură alertă de versiune din cele trei la un moment dat.
+Information nu este o problemă, ci doar oferă câte o linie fiecărei versiuni
+cunoscute; pentru a le ascunde, dezactivați prototipul de trigger. În Zabbix,
+alertele de versiune rămân deschise și cât timp ținta nu răspunde.
 
 Dacă efectuați colectarea mai rar decât zilnic, măriți pragurile de 36 de ore
 și de 2 zile, păstrându-l pe al doilea mai mare.
@@ -143,10 +153,21 @@ Dacă efectuați colectarea mai rar decât zilnic, măriți pragurile de 36 de o
    pentru 7.0 și versiunile ulterioare, inclusiv 8.0, sau
    [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)
    pentru 6.0.
-2. Asociați-l cu **o singură** gazdă. Toate țintele sunt descoperite acolo,
-   așa că nu îl asociați cu fiecare server.
-3. Setați `{$ENODIA.URL}` pe acea gazdă la adresa metricilor (implicit
-   `http://localhost:8080/metrics`).
+2. Asociați-l cu o gazdă și setați acolo `{$ENODIA.URL}` la adresa metricilor
+   (implicit `http://localhost:8080/metrics`).
+3. Pe aceeași gazdă, setați `{$ENODIA.TARGET.MATCHES}`: o expresie regulată
+   pentru id-urile din `enodia.yaml`, care stabilește ce ținte afișează gazda.
+   Pentru un server și tot ce rulează pe el: `^(web01|web01-nginx|jira-main)$`.
+   Pentru o singură gazdă cu toate țintele: `.*`. Până când este setată, nu se
+   afișează nimic.
+
+Fiecare gazdă asociată citește întreaga pagină de metrici, așa că, dacă aveți
+multe ținte, folosiți o singură gazdă cu `.*`.
+
+:::caution[La actualizarea șablonului din 2.3]
+Pe o gazdă care afișa toate țintele, setați `{$ENODIA.TARGET.MATCHES}` la `.*`.
+Altfel nu le va mai afișa, nici pe ele, nici alertele lor.
+:::
 
 Pragurile sunt și ele macrocomenzi:
 

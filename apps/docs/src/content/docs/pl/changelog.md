@@ -13,6 +13,29 @@ konfiguracji. Tagi mają postać `MAJOR.MINOR.PATCH+BUILD`, bez prefiksu
 ponownej kompilacji bez zmian funkcjonalnych, a nie do omijania
 rzeczywistego podbicia wersji.
 
+## 2.4.0+0 — 2026-12-24
+
+Monitoring widzi teraz także [wersje](/pl/monitoring/#metryki), nie tylko CVE,
+a host w Zabbiksie może pokazywać tylko te cele, które do niego należą.
+
+### Dodano
+
+- `enodia_version_info` w `/metrics` i `export --format prometheus`: wersja
+  każdego celu, najnowsze wydanie jego gałęzi i sama gałąź. Z `--state` cel,
+  który nie odpowiada, zachowuje ostatnią znaną wersję.
+- [Alerty](/pl/monitoring/#alerty) o celu, który pozostaje w tyle za swoją
+  gałęzią, w Zabbiksie i Prometheusie. Szablony Zabbiksa pokazują też wersję
+  każdego celu, najnowszą wersję i stan poprawek.
+
+### Zmieniono
+
+- **Szablony Zabbiksa: host pokazuje tylko cele wskazane w nowym makrze
+  `{$ENODIA.TARGET.MATCHES}`.** Po aktualizacji szablonu należy ustawić je na
+  `.*` na hoście, który pokazywał wszystkie. Zob. [Zabbix](/pl/monitoring/#zabbix).
+- Niewspierana wersja ma teraz poziom High w Zabbiksie (wcześniej Average) i
+  critical w Prometheusie (wcześniej warning). W Zabbiksie ten alert nie zamyka
+  się już, gdy cel przestaje odpowiadać.
+
 ## 2.3.2+0 — 2026-12-24
 
 Poziomy CVE w [metrykach](/pl/monitoring/) są teraz poprawne na Ubuntu, Linux

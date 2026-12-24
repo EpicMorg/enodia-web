@@ -35,6 +35,7 @@ enodia export --from inventory.jsonl --format prometheus \
 | 指标 | 除 `id` 外的标签 | 值 |
 |---|---|---|
 | `enodia_target_info` | `product`、`owner` | 始终为 1 |
+| `enodia_version_info` | `product`、`owner`、`version`、`latest`、`cycle` | 始终为 1；`latest` 是目标所在分支（`cycle`）的最新版本，未知时两者均为空 |
 | `enodia_patch_status`、`enodia_lifecycle_status`、`enodia_branch_status` | `status` | 当前状态为 1 |
 | `enodia_severity` | — | 0 none、1 info、2 warn、3 fail；不受 CVE 影响 |
 | `enodia_eol_timestamp_seconds`、`enodia_support_end_timestamp_seconds` | — | 支持何时终止 |
@@ -43,7 +44,7 @@ enodia export --from inventory.jsonl --format prometheus \
 | `enodia_cves` | `owner`、`scope`、`severity`、`fix` | 未修复的不同 CVE 的数量 |
 | `enodia_cve_oldest_seen_timestamp_seconds` | 与 `enodia_cves` 相同 | 其中存在时间最长的 CVE 首次出现的时间；需要 [`--state`](#状态文件) |
 
-最后四个指标以及 `owner` 标签是 2.3 中新增的。CVE 指标需要配置 [`cve:` 块](/zh-cn/cve/#配置)。
+最后四个指标以及 `owner` 标签是 2.3 中新增的。CVE 指标需要配置 [`cve:` 块](/zh-cn/cve/#配置)。`enodia_version_info` 是 2.4 中新增的。
 
 - **`owner`**——负责该目标的团队，取自 `enodia.yaml` 中的 [`owner`](/zh-cn/configuration/#targets)。可据此路由告警。
 - **`scope`**——`package` 表示主机上已安装的软件包，`service` 表示服务自身的版本。请优先针对 `package` 设置告警：`service` 还会计入发行版已通过向后移植修复的 CVE（参见[服务目标与主机目标](/zh-cn/cve/#服务目标与主机目标)）。
@@ -65,7 +66,7 @@ enodia export --from inventory.jsonl --format prometheus \
 单独一份清单无法说明某个 CVE 已存在多久，也无法说明一个已停止响应的目标上原先有哪些未修复的 CVE。用于 `serve` 和 `export --format prometheus` 的 `--state <file>` 会在多次运行之间记住这两类信息：
 
 - 每个 CVE 在每个目标上首次出现的时间，也就是 `enodia_cve_oldest_seen_timestamp_seconds` 所报告的内容；
-- 目标最后一次响应时有哪些未修复的 CVE。在它无响应期间，其 `enodia_cves` 会保持这些值，而 `enodia_probe_success` 为 0。没有该文件时，这些值会消失，看起来就像已经修复一样。
+- 目标最后一次响应时有哪些未修复的 CVE。在它无响应期间，其 `enodia_cves` 会保持这些值，而 `enodia_probe_success` 为 0。没有该文件时，这些值会消失，看起来就像已经修复一样。自 2.4 起，该文件还会保存目标最后一次已知的版本。
 
 日期从首次使用该文件运行时开始记录。消失后又重新出现的 CVE 会获得新的日期。
 
@@ -81,19 +82,29 @@ enodia 的仓库在 [`contrib/`](https://github.com/EpicMorg/enodia/tree/master/
 | ……存在超过 7 天 | Disaster | critical |
 | 有可用修复的 high 级软件包 CVE | Warning | warning |
 | ……存在超过 30 天 | High | critical |
-| 版本已停止支持 | Average | warning |
+| 版本已停止支持 | High | critical |
+| 所在分支有更新的版本 | Warning | warning |
+| 版本已是所在分支的最新版本 | Information | — |
 | 目标已有 2 天没有响应，或从未响应过 | Warning | warning |
 | 36 小时内没有任何目标响应，或已有一小时没有指标 | Warning | warning |
 
 两条“存在超过”告警需要 `--state`。逾期的 CVE 会取代普通告警，而不是再增加一条；收集停止时只会产生一条告警，而不是每个目标一条。`service` CVE 不会触发告警。
+
+同一时间，每个目标只会有这三种版本告警中的一种。Information 并不表示有问题，只是为每个已知版本显示一行；如需隐藏，请禁用相应的触发器原型。在 Zabbix 中，目标无响应期间，版本告警也会保持打开状态。
 
 如果您的收集频率低于每天一次，请调高 36 小时和 2 天这两个阈值，并让后者始终大于前者。
 
 ### Zabbix
 
 1. 导入模板：7.0 及更高版本（包括 8.0）使用 [`enodia_zabbix_7.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_7.0.yaml)，6.0 使用 [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)。
-2. 将它链接到**一台**主机。所有目标都会在那里被自动发现，因此请不要把它链接到每台服务器。
-3. 在该主机上将 `{$ENODIA.URL}` 设置为指标的地址（默认为 `http://localhost:8080/metrics`）。
+2. 将其链接到一台主机，并在该主机上将 `{$ENODIA.URL}` 设置为指标的地址（默认为 `http://localhost:8080/metrics`）。
+3. 在同一台主机上设置 `{$ENODIA.TARGET.MATCHES}`：这是一个针对 `enodia.yaml` 中 id 的正则表达式，决定该主机显示哪些目标。对于一台服务器及其上运行的所有服务：`^(web01|web01-nginx|jira-main)$`。如果用一台主机显示全部目标：`.*`。设置之前不会显示任何内容。
+
+每台链接了模板的主机都会读取整个指标页面，因此如果目标很多，请使用一台设置为 `.*` 的主机。
+
+:::caution[从 2.3 更新模板]
+在原先显示所有目标的主机上，请将 `{$ENODIA.TARGET.MATCHES}` 设置为 `.*`。否则该主机将不再显示这些目标及其告警。
+:::
 
 各项阈值同样是宏：
 

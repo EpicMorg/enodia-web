@@ -12,6 +12,29 @@ seguem o formato `MAJOR.MINOR.PATCH+BUILD`, sem prefixo `v`; `+BUILD` são
 metadados de build do semver, usados apenas para uma recompilação sem
 mudança funcional, e não para evitar um incremento de versão real.
 
+## 2.4.0+0 — 2026-12-24
+
+Seu monitoramento agora vê as [versões](/pt-br/monitoring/#as-métricas), não só
+as CVEs, e um host do Zabbix pode mostrar apenas os alvos que pertencem a ele.
+
+### Adicionado
+
+- `enodia_version_info` em `/metrics` e `export --format prometheus`: a versão de
+  cada alvo, a mais recente do seu ramo e o próprio ramo. Com `--state`, um
+  alvo que não responde mantém a última versão conhecida.
+- [Alertas](/pt-br/monitoring/#alertas) para um alvo atrasado em relação ao seu
+  ramo, no Zabbix e no Prometheus. Os templates do Zabbix também mostram a
+  versão de cada alvo, a mais recente e o status dos patches.
+
+### Alterado
+
+- **Templates do Zabbix: um host mostra apenas os alvos indicados na nova macro
+  `{$ENODIA.TARGET.MATCHES}`.** Depois de atualizar o template, defina-a como
+  `.*` em um host que mostrava todos. Consulte [Zabbix](/pt-br/monitoring/#zabbix).
+- Uma versão fora de suporte agora é High no Zabbix (era Average) e critical no
+  Prometheus (era warning). No Zabbix, o alerta não se fecha mais quando o alvo
+  para de responder.
+
 ## 2.3.2+0 — 2026-12-24
 
 A severidade das CVEs nas [métricas](/pt-br/monitoring/) agora está correta no

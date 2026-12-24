@@ -1189,6 +1189,13 @@ too (matched against Ubuntu's and Red Hat's files), though upstream's
 changelog doesn't name them. Docker tag example is `2.3.2`, on all three
 registries the same evening. Tags are rebuilt weekly: never quote a digest.
 
+**Synced with enodia 2.4.0+0, 2026-12-24** (D82, 8 locales, one script) —
+`enodia_version_info`, version alerts, and the Zabbix macro
+`{$ENODIA.TARGET.MATCHES}`: `monitoring.md` no longer says "link it to one
+host", and warns that a host showing every target needs `.*` after the
+template update. The Docker tag example stays `2.3.2` until "[emg] enodia
+src" confirms the 2.4.0 image.
+
 ### `apps/landing` — done, 2026-09-07
 
 - **Hand-scaffolded, not `create-astro`** — a plain Astro app is small
