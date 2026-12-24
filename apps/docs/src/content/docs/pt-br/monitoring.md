@@ -42,6 +42,7 @@ Toda métrica tem um label `id`, o `id` do alvo no `enodia.yaml`.
 | Métrica | Labels além de `id` | Valor |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | sempre 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | sempre 1; `latest` é a versão mais recente do ramo (`cycle`) em que o alvo está; ambos ficam vazios se forem desconhecidos |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 para o estado atual |
 | `enodia_severity` | — | 0 none, 1 info, 2 warn, 3 fail; as CVEs não a afetam |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | — | quando o suporte termina |
@@ -52,6 +53,7 @@ Toda métrica tem um label `id`, o `id` do alvo no `enodia.yaml`.
 
 As quatro últimas são novas na 2.3, assim como o label `owner`. As de CVE
 precisam de um [bloco `cve:`](/pt-br/cve/#configuração).
+`enodia_version_info` é nova na 2.4.
 
 - **`owner`** — a equipe responsável pelo alvo, vinda do
   [`owner`](/pt-br/configuration/#targets) no `enodia.yaml`. Use-o para rotear
@@ -98,6 +100,7 @@ execuções:
   ele está em silêncio, os seus `enodia_cves` mantêm esses valores e
   `enodia_probe_success` é 0. Sem o arquivo, eles desaparecem, o que parece uma
   correção.
+  Desde a 2.4, o arquivo também guarda a última versão conhecida do alvo.
 
 As datas começam na primeira execução com o arquivo. Uma CVE que some e volta
 recebe uma data nova.
@@ -121,7 +124,9 @@ um traz o `owner` do alvo.
 | …abertas há mais de 7 dias | Disaster | critical |
 | CVEs altas de pacotes com correção disponível | Warning | warning |
 | …abertas há mais de 30 dias | High | critical |
-| a versão está fora de suporte | Average | warning |
+| a versão está fora de suporte | High | critical |
+| o ramo tem uma versão mais recente | Warning | warning |
+| a versão é a mais recente do seu ramo | Information | — |
 | um alvo não responde há 2 dias, ou nunca respondeu | Warning | warning |
 | nada responde há 36 horas, ou não há métricas há uma hora | Warning | warning |
 
@@ -129,6 +134,11 @@ Os dois alertas "abertas há mais de" precisam do `--state`. Uma CVE com prazo
 vencido substitui o alerta simples em vez de acrescentar um segundo, e uma
 coleta que parou gera um só alerta, e não um por alvo. As CVEs de `service` não
 geram alertas.
+
+Um alvo tem apenas um dos três alertas de versão por vez. Information não é um
+problema, apenas dá uma linha a cada versão conhecida; para ocultá-las, desative
+o protótipo de trigger. No Zabbix, os alertas de versão também continuam abertos
+enquanto o alvo não responde.
 
 Se você coleta com frequência menor que a diária, aumente as 36 horas e os 2
 dias, mantendo o segundo valor maior.
@@ -140,10 +150,21 @@ dias, mantendo o segundo valor maior.
    para a 7.0 e posteriores, inclusive a 8.0, ou
    [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)
    para a 6.0.
-2. Vincule-o a **um** host. Todos os alvos são descobertos nele, então não o
-   vincule a cada servidor.
-3. Defina `{$ENODIA.URL}` nesse host com o endereço das métricas (padrão:
-   `http://localhost:8080/metrics`).
+2. Vincule-o a um host e defina nele `{$ENODIA.URL}` com o endereço das métricas
+   (padrão: `http://localhost:8080/metrics`).
+3. No mesmo host, defina `{$ENODIA.TARGET.MATCHES}`: uma expressão regular sobre
+   os ids do `enodia.yaml` que indica quais alvos o host mostra. Para um
+   servidor e tudo o que roda nele: `^(web01|web01-nginx|jira-main)$`. Para
+   um único host com todos os alvos: `.*`. Enquanto ela não for definida, nada é
+   mostrado.
+
+Cada host vinculado lê a página de métricas inteira; portanto, se houver muitos
+alvos, use um único host com `.*`.
+
+:::caution[Ao atualizar o template a partir da 2.3]
+Em um host que mostrava todos os alvos, defina `{$ENODIA.TARGET.MATCHES}` como
+`.*`. Caso contrário, ele deixará de mostrá-los, junto com os alertas deles.
+:::
 
 Os limites também são macros:
 

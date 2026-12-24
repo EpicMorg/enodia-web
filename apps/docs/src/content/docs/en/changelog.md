@@ -12,6 +12,29 @@ affects how you'd actually configure something. Tags follow
 metadata, used only for a rebuild with no functional change, not to
 sidestep a real version bump.
 
+## 2.4.0+0 — 2026-12-24
+
+Your monitoring now sees [versions](/en/monitoring/#the-metrics), not only CVEs,
+and a Zabbix host can show just the targets that belong to it.
+
+### Added
+
+- `enodia_version_info` in `/metrics` and `export --format prometheus`: each
+  target's version, the latest release of its branch, and the branch. With
+  `--state`, a target that doesn't answer keeps its last known version.
+- [Alerts](/en/monitoring/#alerts) for a target that is behind its branch, in
+  Zabbix and Prometheus. The Zabbix templates also show each target's version,
+  the latest one and the patch status.
+
+### Changed
+
+- **Zabbix templates: a host shows only the targets named in the new macro
+  `{$ENODIA.TARGET.MATCHES}`.** After updating the template, set it to `.*` on
+  a host that showed them all. See [Zabbix](/en/monitoring/#zabbix).
+- A version out of support is now High in Zabbix (was Average) and critical in
+  Prometheus (was warning). In Zabbix the alert no longer closes when the
+  target stops answering.
+
 ## 2.3.2+0 — 2026-12-24
 
 CVE severities in the [metrics](/en/monitoring/) are right on Ubuntu, Linux Mint

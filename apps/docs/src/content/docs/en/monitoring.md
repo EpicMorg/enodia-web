@@ -43,6 +43,7 @@ Every metric has an `id` label, the target's `id` from `enodia.yaml`.
 | Metric | Labels besides `id` | Value |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | always 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | always 1; `latest` is the newest release of the branch (`cycle`) the target is on, both empty if unknown |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 for the current state |
 | `enodia_severity` | — | 0 none, 1 info, 2 warn, 3 fail; CVEs don't affect it |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | — | when support ends |
@@ -53,6 +54,7 @@ Every metric has an `id` label, the target's `id` from `enodia.yaml`.
 
 The last four are new in 2.3, as is the `owner` label. The CVE ones need a
 [`cve:` block](/en/cve/#configuration).
+`enodia_version_info` is new in 2.4.
 
 - **`owner`** — the team responsible for the target, from
   [`owner`](/en/configuration/#targets) in `enodia.yaml`. Route alerts by it.
@@ -94,6 +96,7 @@ a target that has stopped answering. `--state <file>`, for `serve` and
 - what was open on a target when it last answered. While it's silent, its
   `enodia_cves` keep those values and `enodia_probe_success` is 0. Without
   the file they disappear, which looks like a fix.
+  Since 2.4 the file also keeps its last known version.
 
 Dates start from the first run with the file. A CVE that goes away and
 comes back gets a new date.
@@ -116,13 +119,20 @@ one carries the target's `owner`.
 | …open for over 7 days | Disaster | critical |
 | high package CVEs with a fix available | Warning | warning |
 | …open for over 30 days | High | critical |
-| the version is out of support | Average | warning |
+| the version is out of support | High | critical |
+| the branch has a newer release | Warning | warning |
+| the version is the latest of its branch | Information | — |
 | a target hasn't answered for 2 days, or never has | Warning | warning |
 | nothing has answered for 36 hours, or there have been no metrics for an hour | Warning | warning |
 
 The two "open for over" alerts need `--state`. An overdue CVE replaces the
 plain alert instead of adding a second one, and a collection that has
 stopped is one alert, not one per target. `service` CVEs raise no alerts.
+
+A target has only one of the three version alerts at a time. Information isn't a
+problem, it just gives every known version a line; to hide those, disable the
+trigger prototype. In Zabbix the version alerts also stay open while the
+target doesn't answer.
 
 If you collect less often than daily, raise the 36 hours and the 2 days,
 keeping the second one larger.
@@ -134,10 +144,20 @@ keeping the second one larger.
    for 7.0 and later, 8.0 included, or
    [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)
    for 6.0.
-2. Link it to **one** host. Every target is discovered there, so don't link
-   it to each server.
-3. Set `{$ENODIA.URL}` on that host to the metrics' address (default
-   `http://localhost:8080/metrics`).
+2. Link it to a host and set `{$ENODIA.URL}` there to the metrics' address
+   (default `http://localhost:8080/metrics`).
+3. On the same host, set `{$ENODIA.TARGET.MATCHES}`: a regular expression on
+   the ids from `enodia.yaml` that says which targets the host shows. For a
+   server and everything that runs on it: `^(web01|web01-nginx|jira-main)$`. For
+   one host with the whole fleet: `.*`. Until it's set, nothing is shown.
+
+Every linked host reads the whole metrics page, so for a large fleet use one
+host with `.*`.
+
+:::caution[Updating the template from 2.3]
+On a host that showed every target, set `{$ENODIA.TARGET.MATCHES}` to `.*`.
+Otherwise it stops showing them, and their alerts with them.
+:::
 
 The thresholds are macros as well:
 

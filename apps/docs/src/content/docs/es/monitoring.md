@@ -44,6 +44,7 @@ Todas las métricas tienen una etiqueta `id`, el `id` del destino en
 | Métrica | Etiquetas además de `id` | Valor |
 |---|---|---|
 | `enodia_target_info` | `product`, `owner` | siempre 1 |
+| `enodia_version_info` | `product`, `owner`, `version`, `latest`, `cycle` | siempre 1; `latest` es la versión más reciente de la rama (`cycle`) en la que está el destino; ambas quedan vacías si se desconocen |
 | `enodia_patch_status`, `enodia_lifecycle_status`, `enodia_branch_status` | `status` | 1 para el estado actual |
 | `enodia_severity` | — | 0 none, 1 info, 2 warn, 3 fail; las CVE no la afectan |
 | `enodia_eol_timestamp_seconds`, `enodia_support_end_timestamp_seconds` | — | cuándo termina el soporte |
@@ -54,6 +55,7 @@ Todas las métricas tienen una etiqueta `id`, el `id` del destino en
 
 Las cuatro últimas son nuevas en la 2.3, al igual que la etiqueta `owner`.
 Las de CVE necesitan un [bloque `cve:`](/es/cve/#configuración).
+`enodia_version_info` es nueva en la 2.4.
 
 - **`owner`**: el equipo responsable del destino, tomado de
   [`owner`](/es/configuration/#targets) en `enodia.yaml`. Enrute las
@@ -101,6 +103,7 @@ ambas cosas entre ejecuciones:
   no responda, sus `enodia_cves` conservan esos valores y
   `enodia_probe_success` es 0. Sin el archivo desaparecen, lo que parece
   una corrección.
+  Desde la 2.4, el archivo también conserva su última versión conocida.
 
 Las fechas empiezan a contar desde la primera ejecución con el archivo. Una
 CVE que desaparece y vuelve recibe una fecha nueva.
@@ -125,7 +128,9 @@ una lleva el `owner` del destino.
 | …abiertas durante más de 7 días | Disaster | critical |
 | CVE altas de paquetes con una corrección disponible | Warning | warning |
 | …abiertas durante más de 30 días | High | critical |
-| la versión está fuera de soporte | Average | warning |
+| la versión está fuera de soporte | High | critical |
+| la rama tiene una versión más reciente | Warning | warning |
+| la versión es la más reciente de su rama | Information | — |
 | un destino lleva 2 días sin responder, o nunca ha respondido | Warning | warning |
 | nada ha respondido durante 36 horas, o no ha habido métricas durante una hora | Warning | warning |
 
@@ -133,6 +138,11 @@ Las dos alertas «abiertas durante más de» necesitan `--state`. Una CVE
 fuera de plazo sustituye a la alerta simple en lugar de añadir una segunda,
 y una recopilación que se ha detenido es una sola alerta, no una por
 destino. Las CVE de `service` no generan alertas.
+
+Un destino solo tiene una de las tres alertas de versión a la vez. Information
+no es un problema: solo da una línea a cada versión conocida; para ocultarlas,
+desactive el prototipo de trigger. En Zabbix, las alertas de versión también
+siguen abiertas mientras el destino no responde.
 
 Si recopila con una frecuencia inferior a la diaria, aumente las 36 horas y
 los 2 días, manteniendo el segundo valor por encima del primero.
@@ -144,10 +154,22 @@ los 2 días, manteniendo el segundo valor por encima del primero.
    para la 7.0 y posteriores, incluida la 8.0, o
    [`enodia_zabbix_6.0.yaml`](https://github.com/EpicMorg/enodia/blob/master/contrib/zabbix/enodia_zabbix_6.0.yaml)
    para la 6.0.
-2. Vincúlela a **un solo** host. Todos los destinos se descubren allí, así
-   que no la vincule a cada servidor.
-3. Establezca `{$ENODIA.URL}` en ese host con la dirección de las métricas
-   (por defecto, `http://localhost:8080/metrics`).
+2. Vincúlela a un host y establezca en él `{$ENODIA.URL}` con la dirección de
+   las métricas (por defecto, `http://localhost:8080/metrics`).
+3. En el mismo host, establezca `{$ENODIA.TARGET.MATCHES}`: una expresión
+   regular sobre los id de `enodia.yaml` que indica qué destinos muestra el
+   host. Para un servidor y todo lo que se ejecuta en él:
+   `^(web01|web01-nginx|jira-main)$`. Para un solo host con todos los destinos:
+   `.*`. Hasta que se establezca, no se muestra nada.
+
+Cada host vinculado lee la página de métricas completa, así que, si tiene muchos
+destinos, use un solo host con `.*`.
+
+:::caution[Al actualizar la plantilla desde la 2.3]
+En un host que mostraba todos los destinos, establezca
+`{$ENODIA.TARGET.MATCHES}` en `.*`. De lo contrario, dejará de mostrarlos,
+junto con sus alertas.
+:::
 
 Los umbrales también son macros:
 
