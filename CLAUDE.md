@@ -1186,8 +1186,8 @@ severity in `enodia_cves` instead of the notice's. Only a changelog entry
 and a caution in `monitoring.md` (2.3.0/2.3.1 overcount critical CVEs);
 translated in one script, no subagents. Linux Mint and Rocky are affected
 too (matched against Ubuntu's and Red Hat's files), though upstream's
-changelog doesn't name them. The Docker tag example stays `2.3.1` until the
-2.3.2 image is on all three registries ("[emg] enodia src" pings).
+changelog doesn't name them. Docker tag example is `2.3.2`, on all three
+registries the same evening. Tags are rebuilt weekly: never quote a digest.
 
 ### `apps/landing` — done, 2026-09-07
 
