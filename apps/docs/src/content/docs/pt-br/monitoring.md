@@ -69,6 +69,12 @@ precisam de um [bloco `cve:`](/pt-br/cve/#configuração).
   [Ubuntu Pro](/pt-br/cve/#correções-que-exigem-o-ubuntu-pro)) ou `unknown` (todas as
   CVEs de `service`).
 
+:::caution[Para alertas, use a versão 2.3.2 ou mais recente]
+As versões 2.3.0 e 2.3.1 mostram CVEs críticas demais no Ubuntu, no Linux Mint e
+na família RHEL: cada uma recebia a severidade da CVE mais grave do seu aviso de
+segurança.
+:::
+
 :::tip[Configure também o `cve.nvd`]
 Sem as classificações do NVD, quase todas as CVEs de um host Debian ficam com
 `severity="unknown"`, e um alerta para as críticas nunca dispara.

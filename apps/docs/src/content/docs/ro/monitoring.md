@@ -72,6 +72,12 @@ necesită un [bloc `cve:`](/ro/cve/#configurare).
   [Ubuntu Pro](/ro/cve/#corecții-care-necesită-ubuntu-pro)) sau `unknown` (fiecare
   CVE cu `service`).
 
+:::caution[Pentru alerte, folosiți versiunea 2.3.2 sau una mai nouă]
+Versiunile 2.3.0 și 2.3.1 raportează mult prea multe CVE-uri critice pe Ubuntu,
+Linux Mint și familia RHEL: fiecare primea severitatea celui mai grav CVE din
+avizul său de securitate.
+:::
+
 :::tip[Configurați și `cve.nvd`]
 Fără ratingurile din NVD, aproape toate CVE-urile unei gazde Debian au
 `severity="unknown"`, iar o alertă pentru cele critice nu se declanșează

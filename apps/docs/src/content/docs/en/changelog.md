@@ -12,6 +12,19 @@ affects how you'd actually configure something. Tags follow
 metadata, used only for a rebuild with no functional change, not to
 sidestep a real version bump.
 
+## 2.3.2+0 — 2026-12-24
+
+CVE severities in the [metrics](/en/monitoring/) are right on Ubuntu, Linux Mint
+and the RHEL family.
+
+### Fixed
+
+- `/metrics` and `export --format prometheus` gave every CVE of an Ubuntu or
+  RHEL-family security notice the severity of the whole notice, so one critical
+  kernel notice turned hundreds of low and medium CVEs critical. Each CVE now
+  has its own rating. Expect fewer critical CVEs after the upgrade; the total
+  and Debian hosts are unaffected.
+
 ## 2.3.1+0 — 2026-12-24
 
 Keycloak targets keep working without anyone renewing a token by hand.

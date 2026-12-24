@@ -1181,6 +1181,14 @@ credentials table. Version claims (20 to 26.8) come from upstream's own
 tests, not re-tested here. Docker tag example is `2.3.1`, published on all
 three registries the same evening.
 
+**Synced with enodia 2.3.2+0, 2026-12-24** (D81, 8 locales) — per-CVE
+severity in `enodia_cves` instead of the notice's. Only a changelog entry
+and a caution in `monitoring.md` (2.3.0/2.3.1 overcount critical CVEs);
+translated in one script, no subagents. Linux Mint and Rocky are affected
+too (matched against Ubuntu's and Red Hat's files), though upstream's
+changelog doesn't name them. The Docker tag example stays `2.3.1` until the
+2.3.2 image is on all three registries ("[emg] enodia src" pings).
+
 ### `apps/landing` — done, 2026-09-07
 
 - **Hand-scaffolded, not `create-astro`** — a plain Astro app is small

@@ -13,6 +13,19 @@ prefijo `v`; `+BUILD` son metadatos de compilación de semver, que se usan
 solo para una recompilación sin cambios funcionales, no para eludir un
 incremento de versión real.
 
+## 2.3.2+0 — 2026-12-24
+
+La severidad de las CVE en las [métricas](/es/monitoring/) ya es correcta en
+Ubuntu, Linux Mint y la familia RHEL.
+
+### Corregido
+
+- `/metrics` y `export --format prometheus` asignaban a cada CVE de un aviso de
+  seguridad de Ubuntu o de la familia RHEL la severidad del aviso completo, de
+  modo que un solo aviso crítico del kernel convertía en críticas cientos de CVE
+  bajas y medias. Ahora cada CVE tiene su propia valoración. Tras actualizar
+  verá menos CVE críticas; el total y los hosts Debian no cambian.
+
 ## 2.3.1+0 — 2026-12-24
 
 Los destinos de Keycloak siguen funcionando sin que nadie renueve un token

@@ -68,6 +68,12 @@ The last four are new in 2.3, as is the `owner` label. The CVE ones need a
   [Ubuntu Pro](/en/cve/#fixes-that-need-ubuntu-pro)) or `unknown` (every
   `service` CVE).
 
+:::caution[Alert on 2.3.2 or later]
+Versions 2.3.0 and 2.3.1 report far too many critical CVEs on Ubuntu, Linux
+Mint and the RHEL family: each one got the severity of the worst CVE in its
+security notice.
+:::
+
 :::tip[Configure `cve.nvd` too]
 Without NVD's ratings, nearly all of a Debian host's CVEs are
 `severity="unknown"`, and an alert on critical ones never fires.

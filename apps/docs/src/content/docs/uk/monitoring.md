@@ -68,6 +68,12 @@ enodia export --from inventory.jsonl --format prometheus \
   [Ubuntu Pro](/uk/cve/#виправлення-для-яких-потрібен-ubuntu-pro)) або `unknown` (кожна CVE
   зі `scope` `service`).
 
+:::caution[Для сповіщень потрібна версія 2.3.2 або новіша]
+Версії 2.3.0 і 2.3.1 показують забагато критичних CVE на Ubuntu, Linux Mint і
+родині RHEL: кожна отримувала рівень найнебезпечнішої CVE зі свого бюлетеня
+безпеки.
+:::
+
 :::tip[Налаштуйте й `cve.nvd`]
 Без оцінок NVD майже всі CVE хоста Debian мають `severity="unknown"`, і
 сповіщення про критичні ніколи не спрацює.

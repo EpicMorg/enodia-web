@@ -70,6 +70,12 @@ Metryki CVE wymagają [bloku `cve:`](/pl/cve/#konfiguracja).
   [Ubuntu Pro](/pl/cve/#poprawki-wymagające-ubuntu-pro)) lub `unknown` (każde
   CVE z zakresu `service`).
 
+:::caution[Do alertów potrzebna jest wersja 2.3.2 lub nowsza]
+Wersje 2.3.0 i 2.3.1 pokazują o wiele za dużo krytycznych CVE na Ubuntu, Linux
+Mint i w rodzinie RHEL: każde otrzymywało poziom najpoważniejszego CVE ze
+swojego biuletynu bezpieczeństwa.
+:::
+
 :::tip[Warto skonfigurować także `cve.nvd`]
 Bez ocen NVD niemal wszystkie CVE hosta z Debianem mają
 `severity="unknown"`, a alert o krytycznych CVE nigdy się nie uruchamia.

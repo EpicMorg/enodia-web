@@ -12,6 +12,19 @@ seguem o formato `MAJOR.MINOR.PATCH+BUILD`, sem prefixo `v`; `+BUILD` são
 metadados de build do semver, usados apenas para uma recompilação sem
 mudança funcional, e não para evitar um incremento de versão real.
 
+## 2.3.2+0 — 2026-12-24
+
+A severidade das CVEs nas [métricas](/pt-br/monitoring/) agora está correta no
+Ubuntu, no Linux Mint e na família RHEL.
+
+### Corrigido
+
+- `/metrics` e `export --format prometheus` davam a cada CVE de um aviso de
+  segurança do Ubuntu ou da família RHEL a severidade do aviso inteiro, então um
+  único aviso crítico do kernel tornava críticas centenas de CVEs baixas e
+  médias. Agora cada CVE tem sua própria classificação. Após a atualização, você
+  verá menos CVEs críticas; o total e os hosts Debian não mudam.
+
 ## 2.3.1+0 — 2026-12-24
 
 Os alvos do Keycloak continuam funcionando sem que ninguém precise renovar um

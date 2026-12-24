@@ -50,6 +50,10 @@ enodia export --from inventory.jsonl --format prometheus \
 - **`severity`**——`critical`、`high`、`medium`、`low` 或 `unknown`。对于软件包，这是发行版自己的评级，没有评级时采用 NVD 的评级。在 Debian 上则优先采用 NVD 的评级，因为 Debian 跟踪器没有为大多数 CVE 评级。nginx.org 的公告目前也不带评级。
 - **`fix`**——`available`、`subscription`（仅面向 [Ubuntu Pro](/zh-cn/cve/#需要-ubuntu-pro-的修复) 发布）或 `unknown`（所有 `service` CVE）。
 
+:::caution[告警请使用 2.3.2 或更高版本]
+2.3.0 和 2.3.1 在 Ubuntu、Linux Mint 和 RHEL 系列上报告的 critical 级 CVE 过多：每个 CVE 都被赋予了其安全公告中最严重的 CVE 的级别。
+:::
+
 :::tip[请同时配置 `cve.nvd`]
 没有 NVD 的评级时，Debian 主机的 CVE 几乎全都是 `severity="unknown"`，针对 critical 级 CVE 的告警也就永远不会触发。
 :::
