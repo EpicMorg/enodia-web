@@ -1178,8 +1178,8 @@ getting-started tag example stays `2.2.1` until "[emg] docker repo" pings.
 `keycloak.md`'s auth section rewritten (client setup, the 26.4 exception,
 `bearer` kept with its expiry warning), new row in `configuration.md`'s
 credentials table. Version claims (20 to 26.8) come from upstream's own
-tests, not re-tested here. Docker tag example is `2.3.0`, published on all
-three registries; move it to `2.3.1` once that image exists.
+tests, not re-tested here. Docker tag example is `2.3.1`, published on all
+three registries the same evening.
 
 ### `apps/landing` — done, 2026-09-07
 
