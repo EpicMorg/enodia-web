@@ -13,6 +13,18 @@ konfiguracji. Tagi mają postać `MAJOR.MINOR.PATCH+BUILD`, bez prefiksu
 ponownej kompilacji bez zmian funkcjonalnych, a nie do omijania
 rzeczywistego podbicia wersji.
 
+## 2.3.1+0 — 2026-12-24
+
+Cele Keycloak działają dalej bez ręcznego odnawiania tokenu.
+
+### Dodano
+
+- [`keycloak`](/pl/configuration/products/keycloak/#poświadczenia-klienta):
+  `kind: client-credentials` przyjmuje identyfikator i sekret klienta
+  i przy każdym uruchomieniu pobiera nowy token dostępu, więc wersja nie
+  znika już po wygaśnięciu tokenu zapisanego w konfiguracji. Sprawdzono
+  na Keycloak od 20 do 26.8.
+
 ## 2.3.0+0 — 2026-12-24
 
 CVE trafiają do monitoringu: [`/metrics`](/pl/monitoring/) liczy je według

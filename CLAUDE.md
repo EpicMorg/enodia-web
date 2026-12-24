@@ -1172,6 +1172,15 @@ page no longer carries severities, so without `cve.nvd` those CVEs are
 No 2.3.0 Docker image, winget or Chocolatey package that day; the
 getting-started tag example stays `2.2.1` until "[emg] docker repo" pings.
 
+**Synced with enodia 2.3.1+0, 2026-12-24** (D80, 8 locales, same day as
+2.3.0) — Keycloak `kind: client-credentials` (`client_id`,
+`client_secret`, `realm`): a fresh access token on every run.
+`keycloak.md`'s auth section rewritten (client setup, the 26.4 exception,
+`bearer` kept with its expiry warning), new row in `configuration.md`'s
+credentials table. Version claims (20 to 26.8) come from upstream's own
+tests, not re-tested here. Docker tag example is `2.3.0`, published on all
+three registries; move it to `2.3.1` once that image exists.
+
 ### `apps/landing` — done, 2026-09-07
 
 - **Hand-scaffolded, not `create-astro`** — a plain Astro app is small

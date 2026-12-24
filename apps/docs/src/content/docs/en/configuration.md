@@ -179,6 +179,12 @@ credentials:
     username: enodia-ro
     private_key_file: /etc/enodia/ssh/id_ed25519
     passphrase: "${SSH_KEY_PASSPHRASE}"   # optional, only if the key is encrypted
+
+  keycloak-client:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring            # optional, master by default
 ```
 
 | `kind` | Fields used | Sends |
@@ -189,6 +195,7 @@ credentials:
 | `basic` | `username`, `password` | HTTP Basic auth |
 | `password` | `password` (plus `username`, for the protocols that use one — Redis ACL, PostgreSQL) | protocol-native auth (Redis `AUTH`, a SQL connection's own password, ...) |
 | `ssh-key` | `username`, `private_key_file`, `passphrase` (optional) | SSH public-key auth, for the SSH-based OS-identification probes (see [Supported products](/en/products/)) |
+| `client-credentials` | `client_id`, `client_secret`, `realm` (optional) | exchanged for a fresh access token on every run; [Keycloak](/en/configuration/products/keycloak/#client-credentials) only |
 
 `username` alone with `kind: password` and no `private_key_file` also
 works for SSH targets — the SSH probes accept either a password or a
@@ -197,7 +204,8 @@ under `kind: password`, or `username` plus `private_key_file` under
 `kind: ssh-key`).
 
 **A credential's `kind` has to match what its product reads** — HTTP
-products read `basic`, `bearer` or `token-header`; SSH probes read
+products read `basic`, `bearer` or `token-header` (Keycloak:
+`client-credentials` or `bearer`); SSH probes read
 `ssh-key` or `password`; Redis, PostgreSQL and the other wire-protocol
 probes read `password`. A username/password for a web UI or REST API
 (RouterOS, Harbor, Jenkins, a BMC) is therefore `kind: basic`, not

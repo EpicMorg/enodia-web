@@ -184,6 +184,12 @@ credentials:
     username: enodia-ro
     private_key_file: /etc/enodia/ssh/id_ed25519
     passphrase: "${SSH_KEY_PASSPHRASE}"   # opcional, só se a chave estiver criptografada
+
+  keycloak-client:
+    kind: client-credentials
+    client_id: enodia
+    client_secret: "${KEYCLOAK_SECRET}"
+    realm: monitoring            # opcional, master por padrão
 ```
 
 | `kind` | Campos usados | Envia |
@@ -194,6 +200,7 @@ credentials:
 | `basic` | `username`, `password` | autenticação HTTP Basic |
 | `password` | `password` (mais `username`, para os protocolos que usam um — Redis ACL, PostgreSQL) | autenticação nativa do protocolo (`AUTH` do Redis, a própria senha de uma conexão SQL, ...) |
 | `ssh-key` | `username`, `private_key_file`, `passphrase` (opcional) | autenticação SSH por chave pública, para as sondas de identificação de SO via SSH (consulte [Produtos suportados](/pt-br/products/)) |
+| `client-credentials` | `client_id`, `client_secret`, `realm` (opcional) | trocado por um access token novo a cada execução; apenas para o [Keycloak](/pt-br/configuration/products/keycloak/#client-credentials) |
 
 `username` com `kind: password` e sem `private_key_file` também funciona
 para alvos SSH — as sondas SSH aceitam uma senha ou uma chave privada, como
@@ -202,8 +209,9 @@ qualquer cliente SSH aceitaria (`username` mais `password` em
 `kind: ssh-key`).
 
 **O `kind` de uma credencial precisa corresponder ao que o seu produto
-lê** — produtos HTTP leem `basic`, `bearer` ou `token-header`; sondas SSH
-leem `ssh-key` ou `password`; Redis, PostgreSQL e as demais sondas de
+lê** — produtos HTTP leem `basic`, `bearer` ou `token-header` (Keycloak:
+`client-credentials` ou `bearer`); sondas SSH leem
+`ssh-key` ou `password`; Redis, PostgreSQL e as demais sondas de
 protocolo nativo leem `password`. Um usuário e senha para uma interface
 web ou API REST (RouterOS, Harbor, Jenkins, um BMC) é, portanto,
 `kind: basic`, e não `kind: password`. A página de cada produto informa

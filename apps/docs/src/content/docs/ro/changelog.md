@@ -13,6 +13,19 @@ configura efectiv ceva. Tag-urile urmează formatul
 metadate de build semver, folosite doar pentru un rebuild fără
 modificări funcționale, nu pentru a evita o creștere reală a versiunii.
 
+## 2.3.1+0 — 2026-12-24
+
+Țintele Keycloak funcționează în continuare fără ca cineva să reînnoiască
+manual un token.
+
+### Adăugat
+
+- [`keycloak`](/ro/configuration/products/keycloak/#client-credentials):
+  `kind: client-credentials` primește un ID și un secret de client și obține
+  un access token nou la fiecare rulare, astfel încât versiunea nu mai
+  dispare când expiră un token păstrat în configurație. Verificat pe Keycloak
+  de la 20 până la 26.8.
+
 ## 2.3.0+0 — 2026-12-24
 
 CVE-urile ajung în sistemul dumneavoastră de monitorizare:

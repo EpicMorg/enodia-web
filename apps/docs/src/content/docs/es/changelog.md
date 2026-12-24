@@ -13,6 +13,19 @@ prefijo `v`; `+BUILD` son metadatos de compilación de semver, que se usan
 solo para una recompilación sin cambios funcionales, no para eludir un
 incremento de versión real.
 
+## 2.3.1+0 — 2026-12-24
+
+Los destinos de Keycloak siguen funcionando sin que nadie renueve un token
+a mano.
+
+### Añadido
+
+- [`keycloak`](/es/configuration/products/keycloak/#credenciales-de-cliente):
+  `kind: client-credentials` recibe un identificador de cliente y un
+  secreto, y obtiene un token de acceso nuevo en cada ejecución, de modo
+  que la versión ya no desaparece cuando caduca un token guardado en la
+  configuración. Comprobado en Keycloak de la 20 a la 26.8.
+
 ## 2.3.0+0 — 2026-12-24
 
 Las CVE llegan a su monitorización: [`/metrics`](/es/monitoring/) las
