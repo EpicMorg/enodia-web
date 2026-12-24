@@ -13,6 +13,20 @@ configura efectiv ceva. Tag-urile urmează formatul
 metadate de build semver, folosite doar pentru un rebuild fără
 modificări funcționale, nu pentru a evita o creștere reală a versiunii.
 
+## 2.3.2+0 — 2026-12-24
+
+Severitatea CVE-urilor din [metrici](/ro/monitoring/) este acum corectă pe
+Ubuntu, Linux Mint și familia RHEL.
+
+### Corectat
+
+- `/metrics` și `export --format prometheus` atribuiau fiecărui CVE dintr-un
+  aviz de securitate Ubuntu sau din familia RHEL severitatea întregului aviz,
+  astfel că un singur aviz critic de kernel făcea critice sute de CVE-uri de
+  nivel low și medium. Acum fiecare CVE are propriul rating. După actualizare
+  veți vedea mai puține CVE-uri critice; totalul și gazdele Debian nu sunt
+  afectate.
+
 ## 2.3.1+0 — 2026-12-24
 
 Țintele Keycloak funcționează în continuare fără ca cineva să reînnoiască

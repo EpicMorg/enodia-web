@@ -7,6 +7,14 @@ description: enodia 各版本的重要变更。
 ——本页是它的镜像，每次发布时与本站其余内容一同保持同步，并在某项变更会影响您实际配置方式的地方，附上指向本文档其他部分的链接。标签遵循 `MAJOR.MINOR.PATCH+BUILD` 格式，不带 `v` 前缀；
 `+BUILD` 是 semver 的构建元数据，仅用于没有功能变化的重新构建，而不是用来规避真正的版本号提升。
 
+## 2.3.2+0 — 2026-12-24
+
+在 Ubuntu、Linux Mint 和 RHEL 系列上，[指标](/zh-cn/monitoring/)中的 CVE 严重级别现已正确。
+
+### 修复
+
+- `/metrics` 和 `export --format prometheus` 曾将 Ubuntu 或 RHEL 系列安全公告的整体严重级别赋予其中的每个 CVE，因此一份 critical 级的内核公告会让数百个 low 和 medium 级的 CVE 变成 critical。现在每个 CVE 都有自己的评级。升级后 critical 级的 CVE 会减少；CVE 总数和 Debian 主机不受影响。
+
 ## 2.3.1+0 — 2026-12-24
 
 Keycloak 目标可以持续工作，无需任何人手动更新令牌。

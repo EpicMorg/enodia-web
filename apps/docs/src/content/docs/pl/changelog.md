@@ -13,6 +13,19 @@ konfiguracji. Tagi mają postać `MAJOR.MINOR.PATCH+BUILD`, bez prefiksu
 ponownej kompilacji bez zmian funkcjonalnych, a nie do omijania
 rzeczywistego podbicia wersji.
 
+## 2.3.2+0 — 2026-12-24
+
+Poziomy CVE w [metrykach](/pl/monitoring/) są teraz poprawne na Ubuntu, Linux
+Mint i w rodzinie RHEL.
+
+### Naprawiono
+
+- `/metrics` i `export --format prometheus` nadawały każdemu CVE z biuletynu
+  bezpieczeństwa Ubuntu lub rodziny RHEL poziom całego biuletynu, więc jeden
+  krytyczny biuletyn jądra zmieniał setki CVE o poziomie low i medium w
+  krytyczne. Teraz każde CVE ma własną ocenę. Po aktualizacji krytycznych CVE
+  będzie mniej; łączna liczba i hosty z Debianem pozostają bez zmian.
+
 ## 2.3.1+0 — 2026-12-24
 
 Cele Keycloak działają dalej bez ręcznego odnawiania tokenu.

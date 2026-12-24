@@ -68,6 +68,12 @@ enodia export --from inventory.jsonl --format prometheus \
   [Ubuntu Pro](/ru/cve/#исправления-для-которых-нужен-ubuntu-pro)) или `unknown` (все CVE
   из `service`).
 
+:::caution[Для алертов нужна версия 2.3.2 или новее]
+Версии 2.3.0 и 2.3.1 показывают слишком много критических CVE на Ubuntu, Linux
+Mint и семействе RHEL: каждый CVE получал уровень самого опасного CVE из своего
+бюллетеня.
+:::
+
 :::tip[Настройте и `cve.nvd`]
 Без оценок NVD почти все CVE хоста с Debian получают `severity="unknown"`, и
 алерт на критические никогда не сработает.
