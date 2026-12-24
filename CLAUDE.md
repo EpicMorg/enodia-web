@@ -1193,8 +1193,8 @@ registries the same evening. Tags are rebuilt weekly: never quote a digest.
 `enodia_version_info`, version alerts, and the Zabbix macro
 `{$ENODIA.TARGET.MATCHES}`: `monitoring.md` no longer says "link it to one
 host", and warns that a host showing every target needs `.*` after the
-template update. The Docker tag example stays `2.3.2` until "[emg] enodia
-src" confirms the 2.4.0 image.
+template update. Docker tag example is `2.4.0`, on all three registries the
+same evening.
 
 ### `apps/landing` — done, 2026-09-07
 
